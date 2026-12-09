@@ -1,0 +1,130 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #232634;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  font: 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: rgba(255, 255, 255, 0.5);
+  letter-spacing: 0.04em;
+}
+
+#scene {
+  /* The canvas is rendered tiny and blown up here. `pixelated` asks for
+     nearest-neighbour scaling, so each art pixel stays a crisp square. */
+  image-rendering: pixelated;
+  display: block;
+}
+
+.hint {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  margin: 0;
+}
+
+.caption {
+  position: fixed;
+  left: 16px;
+  bottom: 14px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.caption button {
+  font: inherit;
+  color: inherit;
+  background: #3a3f55;
+  border: 0;
+  border-bottom: 2px solid #14141c;
+  padding: 6px 8px;
+  margin-right: 4px;
+  cursor: pointer;
+}
+
+.caption button.on {
+  background: #f8e070;
+  color: #14141c;
+}
+
+.caption a {
+  color: #f8e070;
+}
+
+.score {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  margin: 0;
+  color: #f8e070;
+  font-size: 14px;
+}
+
+.hint {
+  line-height: 1.6;
+}
+
+.score {
+  text-align: right;
+  line-height: 1.5;
+}
+
+.score small {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 11px;
+}
+
+#chip {
+  display: none;
+  position: fixed;
+  pointer-events: none;
+  padding: 4px 6px;
+  color: #fff;
+  font-weight: bold;
+  border: 3px solid #14141c;
+  box-shadow: 3px 3px 0 #14141c;
+}
+
+.hint b {
+  color: #fff;
+}
+
+/* Speech bubbles and popups are positioned in JS at projected head
+   positions, snapped to the art-pixel grid. */
+.bubble,
+.popup {
+  position: fixed;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  white-space: nowrap;
+  font-weight: bold;
+}
+
+.bubble {
+  background: #ecebe4;
+  color: #14141c;
+  padding: 4px 6px;
+  border: 3px solid #14141c;
+  box-shadow: 3px 3px 0 #14141c;
+}
+
+.popup {
+  color: #f8e070;
+  text-shadow: 2px 2px 0 #14141c;
+  font-size: 14px;
+  animation: rise 1.2s steps(6) forwards;
+}
+
+@keyframes rise {
+  to {
+    margin-top: -36px;
+    opacity: 0;
+  }
+}
