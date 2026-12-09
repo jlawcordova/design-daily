@@ -10,7 +10,7 @@ own setting and art.
 
 ```sh
 bun install
-bun run dev        # open the printed URL
+bun run dev        # open the printed URL: / is the farm, /jeepney the jeepney
 ```
 
 - **Click a chicken**, then a **blue tile** to hop it there (3 tiles, fences block).
@@ -122,6 +122,51 @@ Because the shader writes sRGB itself, it skips three's
 - Idle animation is **stepped** (a two-frame bob, a 0.3 s peck) instead of a
   smooth sine, so it reads like sprite frames rather than tweening.
 
+## Page 2: Jeepney conductor (`/jeepney`)
+
+The same pipeline (`pixelPass.ts`) on a new scene: a big jeepney with the
+roof cut away, cruising down a simple city street. Kakay, the conductor,
+walks wherever you click. Passengers hop on and take a seat; after a while
+one raises a hand and calls **"Para po!"** (stop, please). Get Kakay to the
+aisle tile beside them to collect the fare, then click the driver to hand it
+over. Wait too long and they leave without paying.
+
+![Jeepney conductor](./jeepney-preview.png)
+
+What's new on this page:
+
+- **Treadmill scrolling.** The jeepney never moves; the street slides back
+  under it. The street is one 12-tile chunk repeated, so offsetting it by
+  `distance mod 12` wraps with no visible seam (`city.ts`).
+- **Pixel-snapped motion.** With this camera, moving 1/8 of a tile along the
+  road shifts the image exactly 2px across and 1px down: one clean step of a
+  2:1 line. Snapping the scroll offset to 1/8 keeps the whole street moving
+  in crisp pixel steps instead of shimmering as sub-pixel positions round
+  differently each frame.
+- **Cut-away interior.** Isometric games show interiors by dropping the
+  roof and keeping walls low. The jeepney's walls stop below seated head
+  height, and a few short chrome posts hint at the missing roof.
+- **The jeepney is a grid.** Its cabin is a 4×8 tile map (`jeep.ts`):
+  benches along both walls, an aisle in the middle, standing room at the
+  front and a step at the back. Clicks resolve to a tile (clicking a bench or
+  a passenger means "the aisle tile next to it") and BFS finds the path, so
+  the tactics movement carries over directly.
+- **Riders are parented to the bouncing body.** The jeepney's body does a
+  stepped two-frame judder while moving; everyone inside is a child of that
+  group, so they bounce with it. Wheels sit on the static group and spin.
+  When someone steps off, they slide away with the street.
+- **People with knees.** `people.ts` gives each person hip and knee joints,
+  so the same model stands, walks (two-frame swing) and sits with shins
+  hanging over the bench.
+- **Per-scene palette.** `PixelPass` takes a palette, so the street uses its
+  own 42 colours: asphalt and concrete ramps, four skin tones, and loud
+  jeepney red, blue, yellow and chrome.
+- **Speech bubbles in HTML.** Text is far more legible as real text than as
+  3D. Bubbles are DOM elements placed at each head's projected screen
+  position, snapped to the art-pixel grid so they line up with the scene.
+
+The fare (₱13) is illustrative.
+
 ## Files
 
 | File | What it does |
@@ -131,4 +176,9 @@ Because the shader writes sRGB itself, it skips three's
 | `src/board.ts` | Flush cubic slab and tiles, fences, one carrot per soil tile, trees, hay; outline ids |
 | `src/chicken.ts` | Chicken model, hop movement, idle animation |
 | `src/map.ts` | Grid data, fences, path-finding |
-| `src/palette.ts` | The 36-colour palette |
+| `src/palette.ts` | The farm's 36-colour palette |
+| `src/jeepney/main.ts` | Jeepney page: camera, game loop, boarding, fares, input |
+| `src/jeepney/jeep.ts` | Jeepney model and its cabin tile grid + path-finding |
+| `src/jeepney/people.ts` | Jointed person model (Kakay, driver, passengers) |
+| `src/jeepney/city.ts` | Repeating, pixel-snapped scrolling street |
+| `src/jeepney/palette.ts` | The street's 42-colour palette |

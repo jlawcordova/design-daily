@@ -38,14 +38,14 @@ export class PixelPass {
   private idMats = new WeakMap<THREE.Mesh, THREE.ShaderMaterial>();
   readonly material: THREE.ShaderMaterial;
 
-  constructor(width: number, height: number) {
+  constructor(width: number, height: number, paletteHex: string[] = PALETTE) {
     const opts = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false };
     this.color = new THREE.WebGLRenderTarget(width, height, opts);
     this.color.depthTexture = new THREE.DepthTexture(width, height);
     this.ids = new THREE.WebGLRenderTarget(width, height, opts);
 
-    const pal = paletteVectors();
-    const palette = PALETTE.map((_, i) => new THREE.Vector3(pal[i * 3], pal[i * 3 + 1], pal[i * 3 + 2]));
+    const pal = paletteVectors(paletteHex);
+    const palette = paletteHex.map((_, i) => new THREE.Vector3(pal[i * 3], pal[i * 3 + 1], pal[i * 3 + 2]));
 
     this.material = new THREE.ShaderMaterial({
       uniforms: {
@@ -65,7 +65,7 @@ export class PixelPass {
           gl_Position = vec4(position.xy, 0.0, 1.0);
         }`,
       fragmentShader: /* glsl */ `
-        #define PALETTE_SIZE ${PALETTE.length}
+        #define PALETTE_SIZE ${paletteHex.length}
         uniform sampler2D tColor, tDepth, tIds;
         uniform vec2 uResolution;
         uniform float uDepthRange, uOutlines, uQuantize;

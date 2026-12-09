@@ -24,8 +24,8 @@ export const PALETTE = [
   "#8c1f24", "#d0383a", "#f8e070",
 ];
 
-export function paletteVectors(): number[] {
-  return PALETTE.flatMap((hex) => {
+export function paletteVectors(palette: string[] = PALETTE): number[] {
+  return palette.flatMap((hex) => {
     const n = parseInt(hex.slice(1), 16);
     return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
   });

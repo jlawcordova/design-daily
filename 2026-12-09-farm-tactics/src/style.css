@@ -53,3 +53,53 @@ body {
   background: #f8e070;
   color: #14141c;
 }
+
+.caption a {
+  color: #f8e070;
+}
+
+.score {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  margin: 0;
+  color: #f8e070;
+  font-size: 14px;
+}
+
+.hint b {
+  color: #fff;
+}
+
+/* Speech bubbles and popups are positioned in JS at projected head
+   positions, snapped to the art-pixel grid. */
+.bubble,
+.popup {
+  position: fixed;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  white-space: nowrap;
+  font-weight: bold;
+}
+
+.bubble {
+  background: #ecebe4;
+  color: #14141c;
+  padding: 4px 6px;
+  border: 3px solid #14141c;
+  box-shadow: 3px 3px 0 #14141c;
+}
+
+.popup {
+  color: #f8e070;
+  text-shadow: 2px 2px 0 #14141c;
+  font-size: 14px;
+  animation: rise 1.2s steps(6) forwards;
+}
+
+@keyframes rise {
+  to {
+    margin-top: -36px;
+    opacity: 0;
+  }
+}
