@@ -128,7 +128,7 @@ Because the shader writes sRGB itself, it skips three's
 | --- | --- |
 | `src/main.ts` | Renderer, light, dimetric camera, overlays, input, stage switch |
 | `src/pixelPass.ts` | Colour + id/normal passes, ink and palette shader |
-| `src/board.ts` | Slab, tiles, fences, carrots, trees, hay; outline ids |
+| `src/board.ts` | Flush cubic slab and tiles, fences, one carrot per soil tile, trees, hay; outline ids |
 | `src/chicken.ts` | Chicken model, hop movement, idle animation |
 | `src/map.ts` | Grid data, fences, path-finding |
 | `src/palette.ts` | The 36-colour palette |

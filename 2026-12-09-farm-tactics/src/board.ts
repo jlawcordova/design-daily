@@ -68,11 +68,11 @@ export function createBoard() {
   const board = new THREE.Group();
   const tileMeshes: THREE.Mesh[] = [];
 
-  // Floating slab: grass lip, earth, then darker rock underneath.
-  const s = SIZE + 0.2;
-  board.add(tagOutline(box(s, 0.25, s, "#3c6a2c", 0, -0.125), ID_SLAB));
-  board.add(tagOutline(box(s, 0.7, s, "#7a5432", 0, -0.6), ID_SLAB));
-  board.add(tagOutline(box(s - 0.3, 0.6, s - 0.3, "#4a3a3a", 0, -1.25), ID_SLAB));
+  // Floating slab: earth, then darker rock underneath. Exactly as wide as the
+  // tile grid and straight-sided, so the board reads as one clean cube with
+  // no ledge sticking out around the tiles.
+  board.add(tagOutline(box(SIZE, 0.95, SIZE, "#7a5432", 0, -0.475), ID_SLAB));
+  board.add(tagOutline(box(SIZE, 0.6, SIZE, "#4a3a3a", 0, -1.25), ID_SLAB));
 
   for (let z = 0; z < SIZE; z++) {
     for (let x = 0; x < SIZE; x++) {
@@ -84,8 +84,10 @@ export function createBoard() {
       const color = new THREE.Color(TOP[kind]).multiplyScalar(water ? 1 : shade);
       const h = water ? 0.08 : TILE_H;
 
+      // Nearly full-width blocks: the 0.02 gap leaves a hairline seam that the
+      // ink pass turns into a grid line, while edge tiles stay flush with the slab.
       const tile = new THREE.Mesh(
-        new THREE.BoxGeometry(0.94, h, 0.94),
+        new THREE.BoxGeometry(0.98, h, 0.98),
         new THREE.MeshToonMaterial({ color, gradientMap }),
       );
       tile.position.set(c.x, h / 2, c.z);
@@ -111,30 +113,27 @@ export function createBoard() {
 // ------------------------------------------------------------------ props
 
 function carrots(cx: number, cz: number) {
+  // One big carrot per tile: at 32px per tile a single chunky carrot reads
+  // far better than a row of tiny ones.
   const g = new THREE.Group();
-  // Furrows: two raised rows of darker soil.
-  for (const dz of [-0.2, 0.2]) g.add(box(0.8, 0.06, 0.18, "#553a28", cx, TILE_H + 0.03, cz + dz));
-  for (const dx of [-0.24, 0.0, 0.24]) {
-    for (const dz of [-0.2, 0.2]) {
-      const c = new THREE.Group();
-      c.position.set(cx + dx, TILE_H + 0.06, cz + dz);
-      // Orange shoulder of the carrot poking out of the ground.
-      const root = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.03, 0.1, 6), toon("#e0741f"));
-      root.position.y = 0.02;
-      c.add(root);
-      // Three leaf blades fanned out.
-      for (let i = 0; i < 3; i++) {
-        const leaf = box(0.04, 0.2, 0.04, i === 1 ? "#5a9a3c" : "#7fbf4a", 0, 0.15, 0);
-        leaf.geometry.translate(0, 0.05, 0);
-        leaf.position.y = 0.06;
-        leaf.rotation.z = (i - 1) * 0.45;
-        leaf.rotation.y = rand() * Math.PI;
-        c.add(leaf);
-      }
-      c.traverse((o) => ((o as THREE.Mesh).castShadow = true));
-      g.add(c);
-    }
+  g.add(box(0.56, 0.06, 0.56, "#553a28", cx, TILE_H + 0.03, cz)); // soil mound
+  const c = new THREE.Group();
+  c.position.set(cx, TILE_H + 0.06, cz);
+  // Orange shoulder poking out of the ground (the rest is "underground").
+  const root = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.11, 0.26, 6), toon("#e0741f"));
+  root.position.y = 0.08;
+  root.castShadow = true;
+  c.add(root);
+  // A fan of chunky leaf blades.
+  for (let i = 0; i < 5; i++) {
+    const leaf = box(0.09, 0.36, 0.09, i % 2 ? "#5a9a3c" : "#7fbf4a");
+    leaf.geometry.translate(0, 0.17, 0);
+    leaf.position.y = 0.18;
+    leaf.rotation.y = (i / 5) * Math.PI * 2 + rand() * 0.4;
+    leaf.rotation.z = i === 0 ? 0 : 0.42;
+    c.add(leaf);
   }
+  g.add(c);
   return tagOutline(g, newPropId());
 }
 
