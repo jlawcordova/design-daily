@@ -42,9 +42,11 @@ const C = {
 
 const stage = createStage({
   background: C.mint,
-  fit: 32,
-  fitHeight: 28,
-  target: [0, 2.5, 0],
+  // Same framing as the island page (GRID 28 * 1.6 wide, * 1.05 tall), so one
+  // world unit is the same number of art pixels on both pages.
+  fit: 28 * 1.6,
+  fitHeight: 28 * 1.05,
+  target: [0, 1.5, 0],
   shadowExtent: 14,
   sunColor: "#fff6e8",
   sunPosition: [10, 24, 14],
@@ -127,7 +129,7 @@ scene.add(ground);
 // 16 x 5 x 16: two courses of bricks, then a layer of staggered floor tiles.
 // Each brick/tile is its own box with a small gap, over a darker mortar core,
 // so the gaps read as grout lines.
-const S = 16, HALF = S / 2, TOP = 5, GAP = 0.2;
+const S = 16, HALF = S / 2, TOP = 5, GAP = 0.3; // ~1 art pixel at island scale
 const plinth = new THREE.Group();
 scene.add(plinth);
 box(plinth, C.mortar, -HALF + 0.3, 0, -HALF + 0.3, S - 0.6, TOP - 0.15, S - 0.6);

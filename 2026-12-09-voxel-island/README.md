@@ -173,7 +173,7 @@ material per colour. The same stage gives it the bands, hard shadows and
 outlines.
 
 * **Grout lines for free.** Bricks and floor tiles are separate boxes with a
-  0.2-unit gap over a darker mortar core. At this resolution the gap is about
+  0.3-unit gap over a darker mortar core. At the island's camera scale the gap is about
   one art pixel, so it reads as grout.
 * **Round things from two boxes.** The cauldron and flask are two crossed
   boxes, which reads as an octagon once pixelated.
