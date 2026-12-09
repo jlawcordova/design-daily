@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { box, toon, tagOutline } from "../board";
+import { box, toon, tagOutline, gradientMap } from "../board";
 
 /**
  * The jeepney, built big: its cabin is a 4×8 tile grid you can walk around
@@ -88,6 +88,7 @@ export function createJeep() {
   const body = new THREE.Group(); // bounces; people ride in here
   jeep.add(body);
   const clickable: THREE.Mesh[] = [];
+  const cushions = new Map<string, THREE.Mesh>();
 
   const shell = new THREE.Group();
   body.add(shell);
@@ -113,9 +114,14 @@ export function createJeep() {
   for (let z = 0; z <= 6; z++) {
     for (const x of [0, 3]) {
       const p = cellPos({ x, z });
-      const cushion = box(0.78, 0.3, 0.96, z % 2 ? "#b02a30" : "#6e1820", p.x + (x === 0 ? -0.1 : 0.1), FLOOR + 0.15, p.z);
+      const base = z % 2 ? "#b02a30" : "#6e1820";
+      const cushion = box(0.78, 0.3, 0.96, base, p.x + (x === 0 ? -0.1 : 0.1), FLOOR + 0.15, p.z);
+      // Own material per cushion so a seat can be tinted with a group's colour.
+      cushion.material = new THREE.MeshToonMaterial({ color: base, gradientMap });
       cushion.userData.cell = { x, z };
+      cushion.userData.base = base;
       clickable.push(cushion);
+      cushions.set(cellKey({ x, z }), cushion);
       shell.add(cushion);
     }
   }
@@ -190,5 +196,11 @@ export function createJeep() {
     }
   }
 
-  return { jeep, body, wheels, clickable };
+  /** Tint a seat with a group colour, or pass null to restore it. */
+  function tintSeat(seat: Cell, color: string | null) {
+    const m = cushions.get(cellKey(seat));
+    if (m) (m.material as THREE.MeshToonMaterial).color.set(color ?? m.userData.base);
+  }
+
+  return { jeep, body, wheels, clickable, tintSeat };
 }

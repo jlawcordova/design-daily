@@ -124,37 +124,64 @@ Because the shader writes sRGB itself, it skips three's
 
 ## Page 2: Jeepney conductor (`/jeepney`)
 
-The same pipeline (`pixelPass.ts`) on a new scene: a big jeepney with the
-roof cut away, cruising down a simple city street. Kakay, the conductor,
-walks wherever you click. Passengers hop on and take a seat; after a while
-one raises a hand and calls **"Para po!"** (stop, please). Get Kakay to the
-aisle tile beside them to collect the fare, then click the driver to hand it
-over. Wait too long and they leave without paying.
+The same pipeline (`pixelPass.ts`) on a new scene: a big open-top jeepney
+on a floating street diorama, with two Diner Dash-style loops.
+
+**Boarding.** Every so often a jeepney stop rolls in and the jeepney brakes
+to a halt beside it. A queue of colour-coded groups waits there (matching
+shirts and a coloured mat). **Drag a group onto the seats.** It needs a
+free run of seats on one bench, shown in the group's colour while you drag
+(dark means no room). The seats stay tinted while that group rides.
+Seating the same colour twice in a row builds a **combo** (points ×2, ×3,
+…), and each same-colour neighbour on the bench adds a **match** bonus. The
+jeepney leaves when the queue is empty or after 20 s, and anyone still
+waiting is left behind.
+
+**Fares.** Kakay, the conductor (teal shirt, yellow cap), walks wherever
+you click. After a while a rider raises a hand and calls **"Para po!"**
+(stop, please). Get Kakay to the aisle tile beside them to collect the fare,
+then click the driver to hand it over. Wait too long and they leave without
+paying.
 
 ![Jeepney conductor](./jeepney-preview.png)
 
 What's new on this page:
 
-- **Treadmill scrolling.** The jeepney never moves; the street slides back
-  under it. The street is one 12-tile chunk repeated, so offsetting it by
-  `distance mod 12` wraps with no visible seam (`city.ts`).
+- **A moving diorama, not a moving camera.** Like the farm, the street is a
+  16×16 floating slab. The slab and the jeepney never move. Only the props
+  (lane dashes, trees, lamps, shops, stops) travel from the front edge to
+  the back edge and loop around (`city.ts`).
+- **Pop in, dissolve out.** A prop's scale and opacity depend on how close
+  it is to either edge. Scale uses *easeOutBack*, which overshoots past 1
+  before settling, so props bounce up out of the ground at the front and
+  shrink away at the back. Opacity uses `material.alphaHash`: a dithered
+  (screen-door) transparency that needs no depth sorting and, at low
+  resolution, looks like a pixel-art dissolve. Each prop gets its own
+  material copies so it can fade alone, and fading props skip the ink pass
+  so no outline lingers around them.
 - **Pixel-snapped motion.** With this camera, moving 1/8 of a tile along the
-  road shifts the image exactly 2px across and 1px down: one clean step of a
-  2:1 line. Snapping the scroll offset to 1/8 keeps the whole street moving
-  in crisp pixel steps instead of shimmering as sub-pixel positions round
-  differently each frame.
+  road shifts the image exactly 2px across and 1px down, one clean step of a
+  2:1 line. Snapping prop positions to 1/8 keeps everything sliding in crisp
+  pixel steps instead of shimmering.
+- **Braking to a mark.** To stop exactly beside the queue, the jeepney caps
+  its speed at `v = √(2·a·d)`, where `d` is the distance left to the mark.
+  That is the speed from which constant braking `a` ends at zero exactly on
+  the mark, so it cruises until that cap drops below cruising speed, then
+  eases in.
+- **Drag and drop on a grid.** While dragging, the pointer is raycast onto
+  the bench cushions. The party needs `n` contiguous free seats that include
+  the hovered seat; the search tries the run starting there first, then
+  shifts it back. Each cushion has its own material so it can be tinted.
 - **Cut-away interior.** Isometric games show interiors by dropping the
   roof and keeping walls low. The jeepney's walls stop below seated head
   height, and a few short chrome posts hint at the missing roof.
 - **The jeepney is a grid.** Its cabin is a 4×8 tile map (`jeep.ts`):
   benches along both walls, an aisle in the middle, standing room at the
-  front and a step at the back. Clicks resolve to a tile (clicking a bench or
-  a passenger means "the aisle tile next to it") and BFS finds the path, so
-  the tactics movement carries over directly.
+  front and a step at the back. Clicks resolve to a tile and BFS finds the
+  path, so the farm's tactics movement carries over directly.
 - **Riders are parented to the bouncing body.** The jeepney's body does a
-  stepped two-frame judder while moving; everyone inside is a child of that
-  group, so they bounce with it. Wheels sit on the static group and spin.
-  When someone steps off, they slide away with the street.
+  stepped two-frame judder while moving, and everyone inside bounces with
+  it. Wheels sit on the static group and spin.
 - **People with knees.** `people.ts` gives each person hip and knee joints,
   so the same model stands, walks (two-frame swing) and sits with shins
   hanging over the bench.
@@ -163,7 +190,7 @@ What's new on this page:
   jeepney red, blue, yellow and chrome.
 - **Speech bubbles in HTML.** Text is far more legible as real text than as
   3D. Bubbles are DOM elements placed at each head's projected screen
-  position, snapped to the art-pixel grid so they line up with the scene.
+  position, snapped to the art-pixel grid.
 
 The fare (₱13) is illustrative.
 
@@ -177,8 +204,9 @@ The fare (₱13) is illustrative.
 | `src/chicken.ts` | Chicken model, hop movement, idle animation |
 | `src/map.ts` | Grid data, fences, path-finding |
 | `src/palette.ts` | The farm's 36-colour palette |
-| `src/jeepney/main.ts` | Jeepney page: camera, game loop, boarding, fares, input |
+| `src/jeepney/main.ts` | Jeepney page: game loop, stops, drag-to-seat, combos, fares |
 | `src/jeepney/jeep.ts` | Jeepney model and its cabin tile grid + path-finding |
 | `src/jeepney/people.ts` | Jointed person model (Kakay, driver, passengers) |
-| `src/jeepney/city.ts` | Repeating, pixel-snapped scrolling street |
+| `src/jeepney/city.ts` | Diorama board, looping props, edge pop-in / dissolve |
+| `src/jeepney/stop.ts` | Jeepney stop with a queue of colour-coded groups |
 | `src/jeepney/palette.ts` | The street's 42-colour palette |
