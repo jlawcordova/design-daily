@@ -1,0 +1,30 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #1d2433;
+}
+
+body {
+  display: grid;
+  place-items: center;
+}
+
+#scene {
+  /* The canvas is rendered at a tiny resolution and blown up here.
+     `pixelated` tells the browser to use nearest-neighbour scaling,
+     so each low-res pixel becomes a crisp square block. */
+  image-rendering: pixelated;
+  display: block;
+}
+
+.caption {
+  position: fixed;
+  left: 16px;
+  bottom: 12px;
+  margin: 0;
+  font: 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: rgba(255, 255, 255, 0.45);
+  letter-spacing: 0.04em;
+}
