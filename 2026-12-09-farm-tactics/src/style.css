@@ -1,0 +1,55 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #232634;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  font: 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: rgba(255, 255, 255, 0.5);
+  letter-spacing: 0.04em;
+}
+
+#scene {
+  /* The canvas is rendered tiny and blown up here. `pixelated` asks for
+     nearest-neighbour scaling, so each art pixel stays a crisp square. */
+  image-rendering: pixelated;
+  display: block;
+}
+
+.hint {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  margin: 0;
+}
+
+.caption {
+  position: fixed;
+  left: 16px;
+  bottom: 14px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.caption button {
+  font: inherit;
+  color: inherit;
+  background: #3a3f55;
+  border: 0;
+  border-bottom: 2px solid #14141c;
+  padding: 6px 8px;
+  margin-right: 4px;
+  cursor: pointer;
+}
+
+.caption button.on {
+  background: #f8e070;
+  color: #14141c;
+}
