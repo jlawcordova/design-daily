@@ -3,7 +3,7 @@ body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: #1d2433;
+  background: #1b3845; /* TodayLand deep teal, same as the scene */
 }
 
 body {
@@ -27,4 +27,8 @@ body {
   font: 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
   color: rgba(255, 255, 255, 0.45);
   letter-spacing: 0.04em;
+}
+
+.caption a {
+  color: inherit;
 }

@@ -9,9 +9,17 @@ pixel-art look comes entirely from *how* it is rendered.
 Inspired by the "isometric pixel art with 3D lighting" experiments in Godot
 (and t3ssel8r's work it builds on).
 
+Colours come from GrafxKid's [Today Land Palette V2](https://lospec.com/palette-list/today-land-palette-v2),
+made for his TodayLand project. **Click the water** to drop a ripple.
+
+A second page, [`/character`](./character.html), uses the same renderer for an
+alchemist's corner on a stone plinth.
+
+![Alchemist preview](./preview-character.png)
+
 ```sh
 bun install
-bun run dev        # dev server with hot reload, prints a localhost URL
+bun run dev        # dev server with hot reload: / is the island, /character the alchemist
 bun run build      # static build into ./dist
 ```
 
@@ -21,7 +29,10 @@ Add `?px=2` … `?px=8` to the URL to change how big one "art pixel" is.
 
 | File | What it does |
 | --- | --- |
-| `src/main.ts` | Renderer, isometric camera, toon lights, resize logic, render loop |
+| `src/stage.ts` | Shared by both pages: renderer, isometric camera, toon lights, resize logic, render loop |
+| `src/main.ts` | The island page: builds the island and water, handles clicks for ripples |
+| `src/character.ts` | The `/character` page: plinth, props and the alchemist, built from boxes |
+| `src/palette.ts` | The 25 TodayLand colours, by name |
 | `src/island.ts` | Generates the voxel heightmap, builds one `InstancedMesh`, packs a data texture for the water |
 | `src/water.ts` | Stylised water: a `MeshToonMaterial` patched with custom GLSL |
 | `src/pixelPass.ts` | Low-res render targets + the outline post-process shader |
@@ -118,6 +129,63 @@ The colour logic:
 
 The water is `transparent` with `renderOrder = 1`, so it draws after the opaque
 sand and you can see the sea floor through the shallows.
+
+### 7. A fixed palette (TodayLand)
+
+Every colour the island page sets is one of the 25 in `palette.ts`: peach, tan
+and brown for the sand, aqua, sky and blue for the water bands, white for foam,
+deep teal for the background. The depth bands no longer `mix()` between two
+colours: `band()` returns one exact palette entry per band, so the water is
+never an in-between colour. The toon bands and outline pass still darken and
+lighten those colours, which is how pixel artists shade within a palette too.
+
+### 8. Click ripples (raycasting + shader uniforms)
+
+Clicking the water takes three steps:
+
+1. **Screen to ray.** `stage.pointerNdc()` turns the click into normalised
+   device coordinates using the canvas's on-screen rect (the canvas itself is
+   tiny and CSS-scaled). `Raycaster.setFromCamera()` turns that into a ray.
+   With an orthographic camera every ray is parallel, just starting at a
+   different point.
+2. **What did we hit?** The ray is tested against the island *and* the water.
+   Only a first hit on the water's *top* face counts, so sand in front of the
+   water and the glass sides of the tank don't make ripples.
+3. **Hand it to the shader.** `addRipple(x, z)` writes `(x, z, startTime)` into
+   a fixed array uniform, `uRipples[8]`, as a ring buffer: the ninth click
+   reuses the oldest slot. Nothing else happens on the CPU.
+
+The water's fragment shader loops over those 8 slots. For each one it computes
+`age = uTime - start` and draws two rings at `radius = age * speed` (the inner
+ring trails at 60%). The rings use hard `step()` edges, so they stay crisp
+pixel-art bands, and they fade in three flat steps instead of smoothly: fresh
+rings are pure foam, older ones are just one water band lighter.
+
+One gotcha: the camera isn't added to the scene, so its `matrixWorld` is not
+up to date until the first render. The raycaster reads it, so `stage.ts` calls
+`camera.updateMatrixWorld()` right after `lookAt()`.
+
+### 9. The `/character` page: no physics, just boxes
+
+The alchemist scene is static, so there's no physics engine: every object is a
+`box()` placed by its corner and size, sharing one `BoxGeometry` and one toon
+material per colour. The same stage gives it the bands, hard shadows and
+outlines.
+
+* **Grout lines for free.** Bricks and floor tiles are separate boxes with a
+  0.2-unit gap over a darker mortar core. At this resolution the gap is about
+  one art pixel, so it reads as grout.
+* **Round things from two boxes.** The cauldron and flask are two crossed
+  boxes, which reads as an octagon once pixelated.
+* **The floor is a texture.** The mint grid and sandy ripple lines are painted
+  once into a `CanvasTexture` with `NearestFilter`. The lines run along
+  constant `x + z`, which is horizontal on an isometric screen.
+* **Sprite-style idle.** The alchemist's bob is two frames, not a sine wave:
+  `Math.floor(t * 2) % 2` snaps him between two heights, the way a two-frame
+  idle sprite would.
+
+`bun --hot ./index.html ./character.html` serves each HTML file as a route
+(`/` and `/character`), and `bun build` takes both as entry points.
 
 ## Things to try
 

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { fbm, mulberry32 } from "./noise";
+import { TODAYLAND as P } from "./palette";
 
 export const GRID = 28; // the diorama is GRID x GRID voxels
 export const FLOOR_Y = -4; // bottom of the diorama
@@ -52,12 +53,13 @@ function shoreDistance(heights: Int32Array): Float32Array {
   return out;
 }
 
-// Sand palette (sRGB hex). Dry sand is pale, damp sand near the waterline is
-// darker and warmer, submerged sand is muted so the water tints it.
-const SAND_DRY = new THREE.Color("#f3dfa8");
-const SAND_HIGH = new THREE.Color("#fbeec4");
-const SAND_WET = new THREE.Color("#d9b77a");
-const SAND_DEEP = new THREE.Color("#b89a6a");
+// Sand, from the TodayLand palette. The dunes are the palette's palest warm
+// colour, damp sand near the waterline is the tan, submerged sand the brown so
+// the water tints it.
+const SAND_HIGH = new THREE.Color(P.peach);
+const SAND_DRY = new THREE.Color(P.peach);
+const SAND_WET = new THREE.Color(P.tan);
+const SAND_DEEP = new THREE.Color(P.brown);
 
 function sandColor(y: number, top: number, rand: () => number): THREE.Color {
   let c: THREE.Color;
@@ -66,7 +68,7 @@ function sandColor(y: number, top: number, rand: () => number): THREE.Color {
   else if (y >= -1) c = SAND_WET.clone();
   else c = SAND_DEEP.clone();
   // Per-voxel jitter on the top layer gives the "hand placed" pixel texture.
-  if (y === top - 1) c.offsetHSL(0, 0, (rand() - 0.5) * 0.05);
+  if (y === top - 1) c.offsetHSL(0, 0, (rand() - 0.5) * 0.04);
   return c;
 }
 

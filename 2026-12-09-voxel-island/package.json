@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun --hot ./index.html",
-    "build": "bun build ./index.html --outdir dist --minify",
+    "dev": "bun --hot ./index.html ./character.html",
+    "build": "bun build ./index.html ./character.html --outdir dist --minify",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
