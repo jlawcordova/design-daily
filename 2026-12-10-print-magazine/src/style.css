@@ -1,0 +1,473 @@
+/* ------------------------------------------------------------------------
+   Inks. Every printed colour on the page comes from one of these four
+   variables, and every inked element is multiplied onto the paper, the way
+   transparent ink overprints. Riso mode swaps the drums.
+   ------------------------------------------------------------------------ */
+:root {
+  --paper: #f6f1e6;
+  --desk: #1d1c1a;
+
+  --c: #009fe3;
+  --m: #e6007e;
+  --y: #ffed00;
+  --k: #1d1d1b;
+
+  /* Type scale: perfect fourth (×1.333) from a 10.5px body. */
+  --step-0: 10.5px;
+  --step-1: 14px;
+  --step-2: 18.66px;
+  --step-3: 24.9px;
+  --step-4: 33.2px;
+  --step-5: 44.2px;
+  --step-6: 59px;
+  /* Baseline grid: every vertical measure is a multiple of this. */
+  --lh: 15px;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Source Serif 4", Georgia, serif;
+  --font-label: "Archivo Narrow", "Arial Narrow", sans-serif;
+
+  /* Misregistration offsets, written by main.ts from the slider. */
+  --mis-c-x: 0px; --mis-c-y: 0px;
+  --mis-m-x: 0px; --mis-m-y: 0px;
+  --mis-y-x: 0px; --mis-y-y: 0px;
+  --mis-k-x: 0px; --mis-k-y: 0px;
+}
+
+/* Risograph: spot inks, no black drum. Text goes on a dark spot blue. */
+[data-press="riso"] {
+  --paper: #f4f0e6;
+  --c: #0078bf; /* Riso Blue */
+  --m: #ff48b0; /* Fluorescent Pink */
+  --y: #ffe800; /* Yellow */
+  --k: #3d5588; /* Federal Blue */
+}
+
+/* Pulling a plate = making its ink invisible, everywhere it's used. */
+[data-hide-c] { --c: transparent; }
+[data-hide-m] { --m: transparent; }
+[data-hide-y] { --y: transparent; }
+[data-hide-k] { --k: transparent; }
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--desk);
+  overflow: hidden;
+}
+
+.defs { position: absolute; width: 0; height: 0; }
+
+/* ------------------------------------------------------------------------
+   Press sheet + spread. Fixed print dimensions, scaled as one unit to fit
+   the window, so the layout behaves like a page, not a web page.
+   ------------------------------------------------------------------------ */
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1480px;
+  height: 1000px;
+  transform: translate(-50%, -50%) scale(var(--s, 1));
+}
+
+.sheet {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  /* Keep multiply blending inside the sheet: ink sits on paper, not the desk. */
+  isolation: isolate;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.4);
+}
+
+.spread {
+  position: absolute;
+  left: 60px;
+  top: 60px;
+  width: 1360px;
+  height: 880px;
+  display: grid;
+  grid-template-columns: 680px 680px;
+}
+
+.page {
+  position: relative;
+  height: 880px;
+  overflow: hidden;
+}
+
+/* Spine: the paper curving into the binding. */
+.gutter {
+  position: absolute;
+  left: 640px;
+  width: 80px;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(0 0 0 / 0.08) 35%,
+    rgb(0 0 0 / 0.22) 50%,
+    rgb(0 0 0 / 0.06) 62%,
+    transparent
+  );
+}
+
+/* ------------------------------------------------------------------------
+   Paper: an off-white base plus SVG noise. Drawn *over* the ink with
+   multiply, because the paper's tooth shows through transparent ink too.
+   ------------------------------------------------------------------------ */
+.sheet::after,
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Fine tooth + long fibres. */
+[data-grain] .sheet::after {
+  mix-blend-mode: multiply;
+  opacity: 0.45;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.5 0 0 0 .62  .5 0 0 0 .6  .5 0 0 0 .57  0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .06' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.16 0 0 0 .86  .16 0 0 0 .85  .16 0 0 0 .82  0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  background-blend-mode: multiply;
+}
+
+/* Ink dropout: specks where the paper's fibres didn't take ink. Painted in
+   paper colour, so it's invisible on bare paper and only shows on ink. */
+[data-grain] .sheet::before {
+  opacity: 0.8;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .96  0 0 0 0 .94  0 0 0 0 .9  14 0 0 0 -9.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+
+/* ------------------------------------------------------------------------
+   Inked elements
+   ------------------------------------------------------------------------ */
+.ink { mix-blend-mode: multiply; }
+.ink-c { --ink: var(--c); transform: translate(var(--mis-c-x), var(--mis-c-y)); }
+.ink-m { --ink: var(--m); transform: translate(var(--mis-m-x), var(--mis-m-y)); }
+.ink-y { --ink: var(--y); transform: translate(var(--mis-y-x), var(--mis-y-y)); }
+.ink-k { --ink: var(--k); transform: translate(var(--mis-k-x), var(--mis-k-y)); }
+
+/* Halftoned images: one canvas per plate, stacked. */
+.print-image {
+  position: relative;
+  margin: 0;
+}
+.print-image canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+[data-bleed] .print-image canvas { filter: url(#ink-bleed); }
+
+/* Multi-ink type: the real element keeps layout and selection but is
+   transparent; one absolutely positioned copy per ink sits on top. */
+.ink-type { position: relative; color: transparent; }
+.ink-type::selection { color: transparent; }
+.ink-copy {
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  color: var(--ink);
+  pointer-events: none;
+  user-select: none;
+}
+[data-bleed] .ink-copy { filter: url(#type-bleed); }
+
+/* ------------------------------------------------------------------------
+   Left page
+   ------------------------------------------------------------------------ */
+.hero {
+  position: absolute;
+  inset: 0;
+}
+
+.factbox {
+  position: absolute;
+  left: 48px;
+  bottom: 60px;
+  width: 250px;
+  padding: 15px 16px 12px;
+  background: var(--paper);
+  color: var(--k);
+  font-family: var(--font-body);
+  font-size: 9.5px;
+  line-height: 13px;
+}
+.factbox__title {
+  margin: 0 0 6px;
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--m);
+}
+.factbox dl { margin: 0; }
+.factbox dt {
+  font-family: var(--font-label);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 8.5px;
+}
+.factbox dd { margin: 0 0 6px; }
+.caption {
+  margin: 8px 0 0;
+  padding-top: 6px;
+  border-top: 0.5px solid var(--k);
+  font-style: italic;
+  font-size: 8.5px;
+  line-height: 11px;
+}
+
+/* Solid magenta rule across the top of the box. */
+.factbox::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: var(--m);
+}
+
+.folio {
+  position: absolute;
+  bottom: 22px;
+  font-family: var(--font-label);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--k);
+}
+.folio--left { left: 48px; color: var(--paper); mix-blend-mode: normal; }
+.folio--right { right: 48px; }
+
+/* ------------------------------------------------------------------------
+   Right page: the editorial grid
+   ------------------------------------------------------------------------ */
+.page--right {
+  padding: 45px 48px 45px 56px;
+  color: var(--k);
+  font-family: var(--font-body);
+}
+
+.running-head {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 7px;
+  margin-bottom: var(--lh);
+  border-bottom: 0.75px solid var(--k);
+  font-family: var(--font-label);
+  font-size: 9px;
+  line-height: 8px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.kicker {
+  margin: calc(var(--lh) * 2) 0 0;
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 11px;
+  line-height: var(--lh);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--m);
+}
+
+.headline {
+  margin: 4px 0 var(--lh);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-variation-settings: "opsz" 144, "SOFT" 50;
+  font-size: var(--step-6);
+  line-height: 60px;
+  letter-spacing: -0.02em;
+}
+
+.intro {
+  margin-bottom: var(--lh);
+}
+.inset {
+  float: right;
+  width: 210px;
+  height: 210px;
+  margin: 0 -6px 0 14px;
+  border-radius: 50%;
+  overflow: hidden;
+  /* Text wraps the circle, not the square box. */
+  shape-outside: circle(50%);
+  shape-margin: 10px;
+}
+.deck {
+  margin: 0 0 calc(var(--lh) / 2);
+  font-family: var(--font-display);
+  font-weight: 350;
+  font-variation-settings: "opsz" 24;
+  font-size: var(--step-2);
+  line-height: 25px;
+}
+.byline {
+  margin: 0;
+  font-family: var(--font-label);
+  font-weight: 500;
+  font-size: 9.5px;
+  line-height: var(--lh);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.body {
+  clear: both;
+  columns: 3;
+  column-gap: 20px;
+  column-rule: 0.5px solid color-mix(in srgb, var(--k) 45%, transparent);
+  font-size: var(--step-0);
+  line-height: var(--lh);
+  text-align: justify;
+  hyphens: auto;
+  font-variant-numeric: oldstyle-nums;
+  /* Tiny dot gain on body text: ink spreads a hair into the paper. */
+  text-shadow: 0 0 0.35px currentColor;
+}
+.body p { margin: 0; text-indent: 1.2em; }
+.body p:first-child { text-indent: 0; }
+
+/* Drop cap: three lines tall, sitting on the third baseline.
+   (CSS `initial-letter: 3` does this natively in newer browsers; a float
+   is used here so the letter can carry its own misregistered ink copies.) */
+.dropcap {
+  float: left;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-variation-settings: "opsz" 144;
+  font-size: 54px;
+  line-height: 42px;
+  height: 45px;
+  margin: 3px 5px 0 -1px;
+  text-shadow: none;
+}
+
+.pull {
+  column-span: all;
+  margin: 9px 0 12px;
+  padding: 10px 70px 9px;
+  border-block: 1.5px solid var(--m);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-variation-settings: "opsz" 72;
+  font-size: var(--step-3);
+  line-height: 30px;
+  text-align: center;
+  text-shadow: none;
+}
+
+.end-mark {
+  color: var(--m);
+  font-size: 8px;
+  vertical-align: 1px;
+}
+
+/* Debug overlay: columns + baseline grid. */
+.grid-overlay { display: none; }
+[data-grid] .grid-overlay {
+  display: block;
+  position: absolute;
+  left: 736px;
+  top: 45px;
+  width: 576px;
+  bottom: 45px;
+  pointer-events: none;
+  z-index: 20;
+  background:
+    repeating-linear-gradient(to bottom, rgb(0 170 255 / 0.35) 0 0.5px, transparent 0.5px var(--lh)),
+    linear-gradient(90deg,
+      rgb(255 0 100 / 0.08) 0 178.6px, transparent 178.6px 198.6px,
+      rgb(255 0 100 / 0.08) 198.6px 377.3px, transparent 377.3px 397.3px,
+      rgb(255 0 100 / 0.08) 397.3px);
+}
+
+/* ------------------------------------------------------------------------
+   Printer's marks on the sheet margin
+   ------------------------------------------------------------------------ */
+.marks svg {
+  position: absolute;
+  overflow: visible;
+  color: var(--ink);
+}
+.slug {
+  position: absolute;
+  left: 60px;
+  bottom: 22px;
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--k);
+}
+.colorbar {
+  position: absolute;
+  right: 60px;
+  bottom: 18px;
+  display: flex;
+  gap: 2px;
+}
+.patch {
+  position: relative;
+  width: 16px;
+  height: 16px;
+}
+.patch b {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+}
+/* Tint patch: CSS radial-gradient halftone, rotated to the plate's angle. */
+.patch--tint { overflow: hidden; }
+.patch--tint b {
+  inset: -50%;
+  background: radial-gradient(circle closest-side, var(--ink) 0 64%, transparent 72%) 0 0 / 4px 4px;
+  rotate: var(--angle);
+}
+
+/* ------------------------------------------------------------------------
+   Controls (screen UI, deliberately not "printed")
+   ------------------------------------------------------------------------ */
+.panel {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  width: 200px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgb(20 20 20 / 0.86);
+  backdrop-filter: blur(8px);
+  color: #eee;
+  font: 12px/1.4 system-ui, sans-serif;
+  display: grid;
+  gap: 8px;
+}
+.panel[hidden] { display: none; }
+.panel__title { margin: 0; color: #999; font-size: 11px; }
+.panel fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.panel legend { color: #999; font-size: 11px; padding: 0; margin-bottom: 2px; width: 100%; }
+.panel .range { display: grid; grid-template-columns: 1fr auto; color: #999; font-size: 11px; }
+.panel .range input { grid-column: 1 / -1; width: 100%; }
+.panel output { color: #eee; }
+.panel kbd { font: inherit; border: 1px solid #555; border-radius: 3px; padding: 0 3px; }
+.plates label { font-weight: 700; }
+.plate-c { color: #3fc4ff; }
+.plate-m { color: #ff4fae; }
+.plate-y { color: #ffe94a; }
+.plate-k { color: #ddd; }

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Print Magazine · design-daily 2026-12-10</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Narrow:wght@500;700&family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=block"
+    />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body data-press="cmyk" data-grain data-bleed>
+    <!-- SVG filters referenced from CSS: ink spreading into the paper. -->
+    <svg class="defs" aria-hidden="true">
+      <filter id="ink-bleed" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="4" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="wobble" />
+        <feGaussianBlur in="wobble" stdDeviation="0.6" result="soft" />
+        <feComponentTransfer in="soft">
+          <feFuncA type="linear" slope="2.4" intercept="-0.4" />
+        </feComponentTransfer>
+      </filter>
+      <filter id="type-bleed" x="-2%" y="-10%" width="104%" height="120%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="9" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="wobble" />
+        <feGaussianBlur in="wobble" stdDeviation="0.35" result="soft" />
+        <feComponentTransfer in="soft">
+          <feFuncA type="linear" slope="2" intercept="-0.25" />
+        </feComponentTransfer>
+      </filter>
+    </svg>
+
+    <div class="stage" id="stage">
+      <!-- The press sheet: bigger than the trimmed pages, carrying printer's marks. -->
+      <div class="sheet" id="sheet">
+        <div class="marks" id="marks"></div>
+        <p class="slug">
+          DESIGN DAILY · 2026-12-10 · TRAVEL pp. 46–47 · SHEET 1/1 ·
+          <span id="slug-press">PROCESS CMYK</span>
+        </p>
+        <div class="colorbar" id="colorbar"></div>
+
+        <div class="spread" id="spread">
+          <!-- Left page: full-bleed opener -->
+          <section class="page page--left">
+            <figure class="print-image hero" data-art="hero" role="img"
+              aria-label="Illustration: rolling cliff pastures and a lighthouse above the sea at sunset, with the word BATANES across the sky"></figure>
+            <aside class="factbox">
+              <h3 class="factbox__title">If you go</h3>
+              <dl>
+                <dt>Getting there</dt>
+                <dd>Flights from Manila land in Basco in under two hours, when the wind allows.</dd>
+                <dt>When</dt>
+                <dd>March to May for calm seas. Typhoon season runs roughly June to November.</dd>
+                <dt>Getting around</dt>
+                <dd>Bicycles and tricycles in Basco; faluwa boats to Sabtang leave Ivana port in the morning.</dd>
+              </dl>
+              <p class="caption">Opening page: cliff pastures and a lighthouse on Batan Island. Illustrations printed in four colours.</p>
+            </aside>
+            <span class="folio folio--left">46 · Design Daily</span>
+          </section>
+
+          <!-- Right page: the editorial grid -->
+          <section class="page page--right">
+            <header class="running-head">
+              <span>Travel</span><span>December 2026</span>
+            </header>
+
+            <p class="kicker">Far North · Batanes</p>
+            <h1 class="headline" data-inks="m y">Where the Wind&nbsp;Lives</h1>
+
+            <div class="intro">
+              <figure class="print-image inset" data-art="house" role="img"
+                aria-label="Illustration: an Ivatan stone house with a thick grass roof"></figure>
+              <p class="deck">
+                At the very top of the Philippines, past every ferry route most
+                travellers know, the Ivatan have spent centuries building for
+                the weather. A slow week among stone houses, cliff pastures and
+                a sea that never sits still.
+              </p>
+              <p class="byline">Words by the Design Daily travel desk</p>
+            </div>
+
+            <div class="body">
+              <p>
+                <span class="dropcap" data-inks="m y">B</span>atanes begins with
+                a warning. Flights from Manila are scheduled, but the islands
+                keep their own timetable: when the crosswind over Basco turns,
+                the little turboprops stay on the ground and everyone shrugs,
+                because up here the weather is not an interruption to life. It
+                is the thing life is arranged around.
+              </p>
+              <p>
+                This is the country's northernmost province, a scatter of ten
+                islands that sit closer to Taiwan than to Manila. Only three are
+                lived on, Batan, Sabtang and Itbayat, and the Ivatan who live
+                there learned long ago to build low and thick: limestone and
+                coral walls up to a metre deep, roofs of cogon grass layered as
+                thick as a mattress. Architecture as a long negotiation with
+                typhoons.
+              </p>
+              <blockquote class="pull" data-inks="c m">
+                Here weather is not an interruption. It is the landlord.
+              </blockquote>
+              <p>
+                South of Basco the road climbs into Racuh a Payaman, the
+                communal pasture everyone calls Marlboro Country. Cattle graze
+                to the edge of the cliffs, stone walls stitch the slopes
+                together, and the Pacific below is a colour you will spend the
+                rest of the trip trying to describe.
+              </p>
+              <p>
+                Sabtang is a short faluwa crossing away, if the sea agrees. In
+                Chavayan the lanes are narrow and the houses older, and women
+                still weave the vakul, a rain cape of voyavoy palm that shades
+                the head and shoulders. Visitors may try one on; nobody minds
+                if you wear it with less dignity than the grandmothers do.
+              </p>
+              <p>
+                Evenings end early. The lighthouse on Naidi Hill comes on, the
+                wind picks up, and Basco goes quiet in a way cities forget is
+                possible. You come to Batanes for the landscape, but what stays
+                with you is the pace: a place built to outlast bad weather,
+                which turns out to be the same thing as a place built to last.
+                <span class="end-mark" aria-hidden="true">■</span>
+              </p>
+            </div>
+
+            <span class="folio folio--right">Design Daily · 47</span>
+          </section>
+
+          <div class="gutter" aria-hidden="true"></div>
+          <div class="grid-overlay" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Press controls: not part of the printed page. -->
+    <form class="panel" id="panel">
+      <p class="panel__title">Press <kbd>H</kbd> hides</p>
+      <fieldset>
+        <legend>Press</legend>
+        <label><input type="radio" name="press" value="cmyk" checked /> Offset CMYK</label>
+        <label><input type="radio" name="press" value="riso" /> Risograph</label>
+      </fieldset>
+      <fieldset>
+        <legend>Screen</legend>
+        <label><input type="radio" name="screen" value="am" checked /> AM dots</label>
+        <label><input type="radio" name="screen" value="fm" /> FM grain</label>
+        <label><input type="radio" name="screen" value="contone" /> Contone</label>
+      </fieldset>
+      <label class="range">Dot pitch <output id="cell-out"></output>
+        <input type="range" name="cell" min="2.5" max="12" step="0.5" value="4" /></label>
+      <label class="range">Misregistration <output id="mis-out"></output>
+        <input type="range" name="mis" min="0" max="5" step="0.25" value="1.25" /></label>
+      <fieldset class="plates">
+        <legend>Plates</legend>
+        <label class="plate-c"><input type="checkbox" name="plate" value="c" checked /> C</label>
+        <label class="plate-m"><input type="checkbox" name="plate" value="m" checked /> M</label>
+        <label class="plate-y"><input type="checkbox" name="plate" value="y" checked /> Y</label>
+        <label class="plate-k"><input type="checkbox" name="plate" value="k" checked /> K</label>
+      </fieldset>
+      <fieldset>
+        <legend>Layers</legend>
+        <label><input type="checkbox" name="grain" checked /> Paper grain</label>
+        <label><input type="checkbox" name="bleed" checked /> Ink bleed</label>
+        <label><input type="checkbox" name="grid" /> Grid <kbd>G</kbd></label>
+      </fieldset>
+    </form>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

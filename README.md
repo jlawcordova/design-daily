@@ -18,8 +18,11 @@ bun run dev
 | Date | Entry | Concepts |
 | --- | --- | --- |
 | 2026-12-09 | [Voxel Island](./2026-12-09-voxel-island) | Isometric ortho camera, low-res render + nearest upscale, toon lighting, depth/normal outlines, `onBeforeCompile` water shader |
+| 2026-12-10 | [Print Magazine](./2026-12-10-print-magazine) | CMYK separation + UCR, threshold-array AM/FM halftone, screen angles, multiply overprint, misregistration, SVG ink bleed + paper grain, editorial CSS grid, riso spot inks |
 
 [![Voxel Island](./2026-12-09-voxel-island/preview.png)](./2026-12-09-voxel-island)
+
+[![Print Magazine](./2026-12-10-print-magazine/preview.png)](./2026-12-10-print-magazine)
 
 ## How I approach a look
 
