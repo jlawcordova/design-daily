@@ -1,4 +1,5 @@
 import { ART } from "./art.ts";
+import { createPipeline } from "./pipeline.ts";
 import { PLATES, SCREEN_ANGLES, screenPlate, separate, type Plate, type Screen } from "./halftone.ts";
 
 type Press = "cmyk" | "riso";
@@ -32,6 +33,9 @@ const panel = document.getElementById("panel") as HTMLFormElement;
 // ---------------------------------------------------------------------------
 // Fit the fixed-size sheet to the window
 // ---------------------------------------------------------------------------
+
+/** Under colour removal: offset moves 85% of the shared grey to K; riso has no K. */
+const ucr = () => (state.press === "cmyk" ? 0.85 : 0);
 
 let scale = 1;
 function fit() {
@@ -88,7 +92,7 @@ function renderFigure(fig: Figure) {
   const { width: w, height: h } = src;
   // Riso has no black drum, so no under-colour removal: all three inks
   // carry the darks. Offset gets ~85% UCR.
-  const coverage = separate(src.data, state.press === "cmyk" ? 0.85 : 0);
+  const coverage = separate(src.data, ucr());
   const screen: Screen =
     state.screen === "am"
       ? { kind: "am", cell: state.cell }
@@ -126,6 +130,7 @@ async function renderAll() {
     await new Promise(requestAnimationFrame);
     if (token !== renderToken) return;
     renderFigure(fig);
+    if (fig.art === "hero") refreshThumbs(fig);
   }
 }
 
@@ -204,6 +209,50 @@ for (const p of PLATES) {
 }
 
 // ---------------------------------------------------------------------------
+// Pipeline node graph (left panel)
+// ---------------------------------------------------------------------------
+
+const pipelineEl = document.getElementById("pipeline")!;
+const pipelineTab = document.getElementById("pipeline-tab")!;
+
+const pipeline = createPipeline(pipelineEl, (what) => {
+  // Muting a node flips the matching control, so both panels stay in sync.
+  const box =
+    what === "grain" || what === "bleed"
+      ? (panel.elements.namedItem(what) as HTMLInputElement)
+      : panel.querySelector<HTMLInputElement>(`input[name="plate"][value="${what}"]`)!;
+  box.checked = !box.checked;
+  box.dispatchEvent(new Event("input", { bubbles: true }));
+});
+
+const checked = (sel: string) => panel.querySelector<HTMLInputElement>(sel)!.checked;
+function refreshGraph() {
+  pipeline.update({
+    ...state,
+    ucr: ucr(),
+    plates: Object.fromEntries(PLATES.map((p) => [p, checked(`input[name="plate"][value="${p}"]`)])) as Record<Plate, boolean>,
+    grain: checked('input[name="grain"]'),
+    bleed: checked('input[name="bleed"]'),
+  });
+}
+
+function refreshThumbs(fig: Figure) {
+  if (pipelineEl.hidden) return;
+  pipeline.thumbnails(fig.source?.data, fig.canvases, getComputedStyle(root).getPropertyValue("--paper"));
+}
+
+function togglePipeline(show = pipelineEl.hidden) {
+  pipelineEl.hidden = !show;
+  pipelineTab.hidden = show;
+  if (show) {
+    refreshGraph();
+    const hero = figures.find((f) => f.art === "hero");
+    if (hero?.source) refreshThumbs(hero);
+  }
+}
+pipelineTab.addEventListener("click", () => togglePipeline(true));
+
+// ---------------------------------------------------------------------------
 // Controls
 // ---------------------------------------------------------------------------
 
@@ -224,6 +273,7 @@ function applyCell() {
 
 const toggle = (attr: string, on: boolean) => root.toggleAttribute(attr, on);
 
+panel.addEventListener("input", () => queueMicrotask(refreshGraph));
 panel.addEventListener("input", (e) => {
   const input = e.target as HTMLInputElement;
   switch (input.name) {
@@ -258,6 +308,7 @@ panel.addEventListener("input", (e) => {
     case "plate":
       toggle(`data-hide-${input.value}`, !input.checked);
       for (const fig of figures) fig.canvases[input.value as Plate].style.display = input.checked ? "" : "none";
+      for (const fig of figures) if (fig.art === "hero" && fig.source) refreshThumbs(fig);
       break;
     case "grain":
     case "bleed":
@@ -269,6 +320,7 @@ panel.addEventListener("input", (e) => {
 
 addEventListener("keydown", (e) => {
   if (e.key === "h" || e.key === "H") panel.hidden = !panel.hidden;
+  if (e.key === "p" || e.key === "P") togglePipeline();
   if (e.key === "g" || e.key === "G") {
     const box = panel.elements.namedItem("grid") as HTMLInputElement;
     box.checked = !box.checked;
@@ -279,6 +331,7 @@ addEventListener("keydown", (e) => {
 let resizeTimer = 0;
 addEventListener("resize", () => {
   fit();
+  refreshGraph();
   clearTimeout(resizeTimer);
   resizeTimer = window.setTimeout(renderAll, 250);
 });
@@ -297,6 +350,7 @@ for (const [name, value] of params) {
   }
 }
 if (params.get("panel") === "0") panel.hidden = true;
+togglePipeline(params.get("pipeline") !== "0");
 
 fit();
 applyMisregistration();

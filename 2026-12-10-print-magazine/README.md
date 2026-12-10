@@ -17,12 +17,37 @@ bun run build      # static build into ./dist
 
 The panel in the corner (<kbd>H</kbd> hides it) lets you switch presses,
 screens and dot size, push the misregistration, pull individual plates and
-toggle each layer. <kbd>G</kbd> shows the column and baseline grid. Every
-control also works as a URL parameter, e.g. `?press=riso&mis=3&panel=0`.
+toggle each layer. <kbd>G</kbd> shows the column and baseline grid, and
+<kbd>P</kbd> toggles the pipeline node graph on the left. Every
+control also works as a URL parameter, e.g. `?press=riso&mis=3&panel=0&pipeline=0`.
 
 | Offset CMYK, AM screen (C 15°, M 75°, Y 0°, K 45°) | Risograph, FM grain |
 | --- | --- |
 | ![Rosette close-up](./detail-rosette.jpg) | ![Riso close-up](./detail-riso.jpg) |
+
+## The pipeline as a node graph
+
+![Pipeline node graph](./detail-pipeline.jpg)
+
+The left panel draws the whole process the way Blender's shader editor
+would: inputs on the left, converters in the middle, the output on the
+right, and each socket coloured by the kind of data it carries (yellow for
+colour, grey for a single value, ink colours for each plate). It's a live
+mirror of the real pipeline, not a separate renderer:
+
+- **Values** (UCR, screen type and ruling, angles, misregistration, press)
+  come from the same state the controls write.
+- **Previews** are crops of the actual plate canvases, so you can see each
+  plate's dots at its own angle and how they combine in the Overprint node.
+- **Muting** works like Blender's <kbd>M</kbd>: click a Screen, Ink Bleed or
+  Paper node to switch that stage off. Its header gets struck through and
+  its links turn red and dashed.
+
+Reading it left to right is the whole entry in one picture: an RGB
+original is **separated** into four coverage maps, each map is **screened**
+into dots, the dots are inked and **overprinted** with multiply (offset by
+the misregistration), and the result goes through **ink bleed** and **paper**
+before it reaches the page.
 
 ## File tour
 
@@ -31,6 +56,7 @@ control also works as a URL parameter, e.g. `?press=riso&mis=3&panel=0`.
 | `index.html` | The spread's content and structure, the press sheet, SVG ink filters, the control panel |
 | `src/style.css` | Ink variables, the editorial grid and type scale, paper grain, blend modes, printer's marks |
 | `src/halftone.ts` | CMYK separation with under colour removal, threshold-array AM screen, FM screen |
+| `src/pipeline.ts` | The Blender-style node graph panel: nodes, socket links, live values, plate previews, muting |
 | `src/art.ts` | The "photos": continuous-tone illustrations painted with Canvas 2D |
 | `src/main.ts` | Renders each plate to its own canvas, builds multi-ink type and printer's marks, wires the controls |
 
