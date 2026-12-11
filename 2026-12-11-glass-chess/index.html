@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Glass Chess · design-daily 2026-12-11</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=block" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <p class="credit">Design Daily · 2026-12-11 · <b>Glass</b> · drag to orbit</p>
+
+    <!-- Pipeline as a node graph (src/pipeline.ts). -->
+    <aside class="pipeline" id="pipeline" aria-label="Glass pipeline node graph"></aside>
+    <button class="pipeline-tab" id="pipeline-tab" type="button" hidden>Pipeline <kbd>P</kbd></button>
+
+    <form class="panel" id="panel" onsubmit="return false">
+      <p class="panel__title">Glass <kbd>H</kbd> hides · <kbd>Space</kbd> spins</p>
+      <div class="pair">
+        <label class="select">Piece
+          <select name="piece">
+            <option value="pawn">Pawn</option>
+            <option value="rook">Rook</option>
+            <option value="bishop">Bishop</option>
+            <option value="queen" selected>Queen</option>
+            <option value="king">King</option>
+          </select></label>
+        <label class="select">Behind
+          <select name="background">
+            <option value="type" selected>Type</option>
+            <option value="board">Board</option>
+            <option value="stripes">Stripes</option>
+            <option value="orbs">Orbs</option>
+          </select></label>
+      </div>
+      <label class="range">IOR <output data-for="ior"></output>
+        <input type="range" name="ior" min="1" max="2.4" step="0.01" value="1.5" /></label>
+      <label class="range">Dispersion <output data-for="dispersion" data-digits="3"></output>
+        <input type="range" name="dispersion" min="0" max="0.2" step="0.005" value="0.06" /></label>
+      <label class="range">Thickness <output data-for="thickness"></output>
+        <input type="range" name="thickness" min="0" max="3" step="0.05" value="0.9" /></label>
+      <label class="range">Frost <output data-for="frost"></output>
+        <input type="range" name="frost" min="0" max="1" step="0.01" value="0" /></label>
+      <div class="pair">
+        <label class="color">Tint <input type="color" name="tint" value="#cfe8ff" /></label>
+        <label class="range">Absorption <output data-for="absorb"></output>
+          <input type="range" name="absorb" min="0" max="3" step="0.05" value="0.9" /></label>
+      </div>
+      <label class="range">Fresnel <output data-for="fresnel"></output>
+        <input type="range" name="fresnel" min="0" max="3" step="0.05" value="1" /></label>
+      <label class="range">Bloom <output data-for="bloom"></output>
+        <input type="range" name="bloom" min="0" max="2" step="0.05" value="0.5" /></label>
+      <label class="range">Background speed <output data-for="speed"></output>
+        <input type="range" name="speed" min="0" max="3" step="0.05" value="1" /></label>
+      <label class="range">
+        <span><input type="checkbox" name="autorotate" checked /> Auto-rotate</span>
+        <output data-for="spin" data-digits="1"></output>
+        <input type="range" name="spin" min="0.2" max="6" step="0.1" value="1.4" /></label>
+      <fieldset class="stages">
+        <legend>Stages (or click nodes)</legend>
+        <label><input type="checkbox" name="stage" value="motion" checked /> Motion</label>
+        <label><input type="checkbox" name="stage" value="back" checked /> Back faces</label>
+        <label><input type="checkbox" name="stage" value="refraction" checked /> Refraction</label>
+        <label><input type="checkbox" name="stage" value="dispersion" checked /> Dispersion</label>
+        <label><input type="checkbox" name="stage" value="absorption" checked /> Absorption</label>
+        <label><input type="checkbox" name="stage" value="fresnel" checked /> Fresnel</label>
+        <label><input type="checkbox" name="stage" value="specular" checked /> Specular</label>
+        <label><input type="checkbox" name="stage" value="bloom" checked /> Bloom</label>
+        <label><input type="checkbox" name="stage" value="grain" checked /> Grain</label>
+      </fieldset>
+    </form>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
