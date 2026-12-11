@@ -18,6 +18,7 @@ import * as THREE from "three";
 
 export const STAGES = [
   "motion",
+  "flow",
   "back",
   "refraction",
   "dispersion",
@@ -34,12 +35,75 @@ export type Stage = (typeof STAGES)[number];
 // and for total internal reflection.
 const ENV = /* glsl */ `
   vec3 studioEnv(vec3 d) {
-    vec3 col = mix(vec3(0.015), vec3(0.09, 0.09, 0.1), smoothstep(-0.3, 0.6, d.y));
+    // Wide, soft gradients rather than hard-edged boxes: polished liquid
+    // metal reflects long smooth bands, so the env should be made of them.
+    float h = d.y;
+    vec3 col = mix(vec3(0.02, 0.02, 0.025), vec3(0.12, 0.12, 0.14), smoothstep(-0.6, 0.9, h));
+    col += vec3(0.9, 0.88, 0.85) * pow(smoothstep(-0.15, 0.05, h) * smoothstep(0.35, 0.05, h), 2.0) * 0.6; // horizon band
     float phi = atan(d.z, d.x);
-    float boxA = smoothstep(0.32, 0.26, abs(phi - 0.7)) * smoothstep(0.75, 0.6, abs(d.y - 0.05));
-    float boxB = smoothstep(0.12, 0.08, abs(phi + 2.3)) * smoothstep(0.9, 0.7, abs(d.y));
-    float top = smoothstep(0.82, 0.95, d.y);
-    return col + vec3(1.0, 0.97, 0.92) * (boxA * 3.2 + boxB * 2.0 + top * 1.2);
+    float boxA = exp(-pow((phi - 0.7) / 0.35, 2.0)) * smoothstep(0.95, 0.2, abs(h - 0.1));
+    float boxB = exp(-pow((phi + 2.3) / 0.18, 2.0)) * smoothstep(1.0, 0.3, abs(h));
+    float top = smoothstep(0.55, 1.0, h);
+    return col + vec3(1.0, 0.97, 0.92) * (boxA * 2.6 + boxB * 1.6 + top * 1.1);
+  }
+`;
+
+// "Flow": a slowly moving 3D noise field that bends the normals, so the
+// surface reads like a liquid skin instead of cut glass. Simplex noise by
+// Ian McEwan / Ashima Arts (MIT).
+const FLOW = /* glsl */ `
+  uniform float uTime, uFlow, uFlowOn;
+  vec4 permute(vec4 x) { return mod(((x * 34.0) + 1.0) * x, 289.0); }
+  vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+  float snoise(vec3 v) {
+    const vec2 C = vec2(1.0 / 6.0, 1.0 / 3.0);
+    const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+    vec3 i = floor(v + dot(v, C.yyy));
+    vec3 x0 = v - i + dot(i, C.xxx);
+    vec3 g = step(x0.yzx, x0.xyz);
+    vec3 l = 1.0 - g;
+    vec3 i1 = min(g.xyz, l.zxy);
+    vec3 i2 = max(g.xyz, l.zxy);
+    vec3 x1 = x0 - i1 + C.xxx;
+    vec3 x2 = x0 - i2 + 2.0 * C.xxx;
+    vec3 x3 = x0 - 1.0 + 3.0 * C.xxx;
+    i = mod(i, 289.0);
+    vec4 p = permute(permute(permute(i.z + vec4(0.0, i1.z, i2.z, 1.0)) + i.y + vec4(0.0, i1.y, i2.y, 1.0)) + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+    float n_ = 1.0 / 7.0;
+    vec3 ns = n_ * D.wyz - D.xzx;
+    vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+    vec4 x_ = floor(j * ns.z);
+    vec4 y_ = floor(j - 7.0 * x_);
+    vec4 x = x_ * ns.x + ns.yyyy;
+    vec4 y = y_ * ns.x + ns.yyyy;
+    vec4 h = 1.0 - abs(x) - abs(y);
+    vec4 b0 = vec4(x.xy, y.xy);
+    vec4 b1 = vec4(x.zw, y.zw);
+    vec4 s0 = floor(b0) * 2.0 + 1.0;
+    vec4 s1 = floor(b1) * 2.0 + 1.0;
+    vec4 sh = -step(h, vec4(0.0));
+    vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy;
+    vec4 a1 = b1.xzyw + s1.xzyw * sh.zzww;
+    vec3 p0 = vec3(a0.xy, h.x);
+    vec3 p1 = vec3(a0.zw, h.y);
+    vec3 p2 = vec3(a1.xy, h.z);
+    vec3 p3 = vec3(a1.zw, h.w);
+    vec4 norm = taylorInvSqrt(vec4(dot(p0, p0), dot(p1, p1), dot(p2, p2), dot(p3, p3)));
+    p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+    vec4 m = max(0.6 - vec4(dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)), 0.0);
+    m = m * m;
+    return 42.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
+  }
+  // Tilt N by the noise gradient (finite differences), keeping only the
+  // part tangent to the surface. Rising slowly, like a poured liquid.
+  vec3 flowNormal(vec3 N, vec3 p) {
+    if (uFlowOn < 0.5 || uFlow <= 0.0) return N;
+    vec3 q = p * vec3(1.15, 0.7, 1.15) + vec3(0.0, -uTime * 0.35, uTime * 0.1);
+    const float e = 0.04;
+    float n0 = snoise(q);
+    vec3 grad = vec3(snoise(q + vec3(e, 0, 0)) - n0, snoise(q + vec3(0, e, 0)) - n0, snoise(q + vec3(0, 0, e)) - n0) / e;
+    grad -= dot(grad, N) * N;
+    return normalize(N - grad * uFlow * 0.35);
   }
 `;
 
@@ -62,6 +126,7 @@ const COMMON = /* glsl */ `
   varying vec3 vWorldPos;
   varying vec3 vNormal;
   ${ENV}
+  ${FLOW}
 
   float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
@@ -117,6 +182,10 @@ function createUniforms() {
     uTint: { value: new THREE.Color("#bfe3ff") },
     uAbsorb: { value: 0.8 },
     uFresnel: { value: 1 },
+    uMetal: { value: 0.5 },
+    uTime: { value: 0 },
+    uFlow: { value: 0.4 },
+    uFlowOn: { value: 1 },
     uRefractOn: { value: 1 },
     uDispersionOn: { value: 1 },
     uAbsorbOn: { value: 1 },
@@ -139,7 +208,7 @@ export function createGlass() {
       ${COMMON}
       void main() {
         vec3 V = normalize(vWorldPos - cameraPosition);
-        vec3 N = -normalize(vNormal);
+        vec3 N = -flowNormal(normalize(vNormal), vWorldPos);
         vec3 col = transmitted(V, N, false);
         // Rays that can't escape (total internal reflection) bounce back
         // in and pick up the environment instead: the dark/bright bands
@@ -159,12 +228,12 @@ export function createGlass() {
     fragmentShader: /* glsl */ `
       ${COMMON}
       uniform vec3 uTint;
-      uniform float uAbsorb, uFresnel;
+      uniform float uAbsorb, uFresnel, uMetal;
       uniform float uAbsorbOn, uFresnelOn, uSpecOn, uBackOn;
 
       void main() {
         vec3 V = normalize(vWorldPos - cameraPosition);
-        vec3 N = normalize(vNormal);
+        vec3 N = flowNormal(normalize(vNormal), vWorldPos);
         vec2 uv = gl_FragCoord.xy / uRes;
 
         // Refraction (+ dispersion, frost) of whatever is behind: the
@@ -181,11 +250,22 @@ export function createGlass() {
         col *= mix(vec3(1.0), exp(-absorbCoef * thick), uAbsorbOn);
 
         // Fresnel: glass reflects more at grazing angles. Schlick's
-        // approximation, with F0 from the IOR (≈4% for ior 1.5).
+        // approximation, with F0 from the IOR (≈4% for ior 1.5). "Metal"
+        // raises F0 towards a metal's (~70%), so the surface mirrors more
+        // everywhere, not just at the rim: that's the liquid-chrome look.
         float cosT = clamp(dot(-V, N), 0.0, 1.0);
-        float f0 = pow((uIor - 1.0) / (uIor + 1.0), 2.0);
+        float f0 = mix(pow((uIor - 1.0) / (uIor + 1.0), 2.0), 0.7, uMetal);
         float F = (f0 + (1.0 - f0) * pow(1.0 - cosT, 5.0)) * uFresnel * uFresnelOn;
-        col = mix(col, studioEnv(reflect(V, N)), clamp(F, 0.0, 1.0));
+
+        // What does it reflect? The studio, plus the background itself,
+        // looked up in screen space along the reflected ray: a liquid
+        // metal picks up the colours of the room it's in.
+        vec3 Rw = reflect(V, N);
+        vec2 rOff = (viewMatrix * vec4(Rw, 0.0)).xy * 0.22;
+        vec3 roomRefl = texture2D(uScene, uv + rOff).rgb;
+        vec3 refl = mix(studioEnv(Rw), roomRefl * 0.95 + studioEnv(Rw) * 0.3, 0.55);
+        refl *= mix(vec3(1.0), uTint, uMetal * 0.6); // metals tint their reflections
+        col = mix(col, refl, clamp(F, 0.0, 1.0));
 
         // Specular: two sharp lights (Blinn-Phong), pushed above 1.0 so the
         // bloom pass catches them.

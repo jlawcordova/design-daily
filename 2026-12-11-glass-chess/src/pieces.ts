@@ -167,9 +167,9 @@ function lathe(profile: P[], segments: number, deform?: Deform) {
   const curve = new THREE.CatmullRomCurve3(
     profile.map(([r, y]) => new THREE.Vector3(r, y, 0)),
     false,
-    "centripetal",
+    "chordal", // rounder than centripetal: softer, more poured-looking corners
   );
-  const pts = curve.getSpacedPoints(220);
+  const pts = curve.getSpacedPoints(420);
   pts[0]!.set(0, profile[0]![1], 0);
   pts[pts.length - 1]!.set(0, profile[profile.length - 1]![1], 0);
 
@@ -206,12 +206,12 @@ function lathe(profile: P[], segments: number, deform?: Deform) {
 }
 
 export function buildPiece(piece: Piece): THREE.BufferGeometry {
-  const body = lathe(PROFILES[piece], piece === "rook" ? 192 : 144, DEFORM[piece]);
+  const body = lathe(PROFILES[piece], 256, DEFORM[piece]);
   let g = body;
   if (piece === "king") {
     // The cross is the one part a lathe can't make: two rounded boxes.
-    const v = new RoundedBoxGeometry(0.12, 0.42, 0.12, 3, 0.035).translate(0, 2.42, 0);
-    const h = new RoundedBoxGeometry(0.32, 0.12, 0.12, 3, 0.035).translate(0, 2.48, 0);
+    const v = new RoundedBoxGeometry(0.12, 0.42, 0.12, 8, 0.05).translate(0, 2.42, 0);
+    const h = new RoundedBoxGeometry(0.32, 0.12, 0.12, 8, 0.05).translate(0, 2.48, 0);
     g = mergeGeometries([body.toNonIndexed(), v.toNonIndexed(), h.toNonIndexed()])!;
   }
   // Centre it vertically so the orbit pivots around the middle of the piece.

@@ -48,10 +48,14 @@
       <div class="pair">
         <label class="color">Tint <input type="color" name="tint" value="#cfe8ff" /></label>
         <label class="range">Absorption <output data-for="absorb"></output>
-          <input type="range" name="absorb" min="0" max="3" step="0.05" value="0.9" /></label>
+          <input type="range" name="absorb" min="0" max="3" step="0.05" value="0.6" /></label>
       </div>
       <label class="range">Fresnel <output data-for="fresnel"></output>
         <input type="range" name="fresnel" min="0" max="3" step="0.05" value="1" /></label>
+      <label class="range">Metal <output data-for="metal"></output>
+        <input type="range" name="metal" min="0" max="1" step="0.01" value="0.5" /></label>
+      <label class="range">Flow <output data-for="flow"></output>
+        <input type="range" name="flow" min="0" max="1.5" step="0.01" value="0.4" /></label>
       <label class="range">Bloom <output data-for="bloom"></output>
         <input type="range" name="bloom" min="0" max="2" step="0.05" value="0.5" /></label>
       <label class="range">Background speed <output data-for="speed"></output>
@@ -63,6 +67,7 @@
       <fieldset class="stages">
         <legend>Stages (or click nodes)</legend>
         <label><input type="checkbox" name="stage" value="motion" checked /> Motion</label>
+        <label><input type="checkbox" name="stage" value="flow" checked /> Flow</label>
         <label><input type="checkbox" name="stage" value="back" checked /> Back faces</label>
         <label><input type="checkbox" name="stage" value="refraction" checked /> Refraction</label>
         <label><input type="checkbox" name="stage" value="dispersion" checked /> Dispersion</label>

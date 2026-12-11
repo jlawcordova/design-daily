@@ -170,7 +170,7 @@ html, body { margin: 0; height: 100%; background: #ece6da; overflow: hidden; }
 .panel .range > span { color: #ddd; }
 .panel input[type="range"] { accent-color: #e0452b; margin: 2px 0; }
 .stages label { font-size: 11px; }
-.pn-canvas { height: 580px; }
+.pn-canvas { height: 600px; }
 .pn-thumb { background: #111; }
 .pn-swatch { position: static !important; margin: 0 !important; width: 26px !important; height: 11px !important; border-radius: 2px !important; }
 .pn-spectrum {

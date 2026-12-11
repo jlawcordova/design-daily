@@ -128,6 +128,8 @@ function readPanel() {
   u.uTint.value.set(field("tint").value);
   u.uAbsorb.value = num("absorb");
   u.uFresnel.value = num("fresnel");
+  u.uMetal.value = num("metal");
+  u.uFlow.value = num("flow");
   bloom.strength = num("bloom");
   controls.autoRotate = field("autorotate").checked;
   controls.autoRotateSpeed = num("spin");
@@ -139,6 +141,7 @@ function readPanel() {
   u.uFresnelOn.value = on("fresnel");
   u.uSpecOn.value = on("specular");
   u.uBackOn.value = on("back");
+  u.uFlowOn.value = on("flow");
   bloom.enabled = state.stages.bloom;
   grain.uniforms.uAmount!.value = state.stages.grain ? 0.06 : 0;
 
@@ -175,6 +178,8 @@ function refreshGraph() {
     tint: "#" + u.uTint.value.getHexString(),
     absorb: u.uAbsorb.value,
     fresnel: u.uFresnel.value,
+    metal: u.uMetal.value,
+    flow: u.uFlow.value,
     bloom: bloom.strength,
     stages: state.stages,
   });
@@ -282,6 +287,7 @@ renderer.setAnimationLoop(() => {
   if (state.stages.motion) bgTime += dt * num("speed");
   bg.uniforms.uTime.value = bgTime;
   grain.uniforms.uTime!.value = t;
+  glass.uniforms.uTime.value = t;
   controls.update(dt);
 
   // A slow float and tilt, so the piece moves even with orbit paused.

@@ -17,6 +17,8 @@ export type PipelineState = {
   tint: string;
   absorb: number;
   fresnel: number;
+  metal: number;
+  flow: number;
   bloom: number;
   stages: Record<Stage, boolean>;
 };
@@ -43,14 +45,16 @@ const SOCK = {
 
 const LINKS: Link[] = [
   { from: ["background", "color"], to: ["back", "bg"] },
-  { from: ["lathe", "normal"], to: ["back", "normal"] },
+  { from: ["lathe", "normal"], to: ["flow", "normal"] },
+  { from: ["flow", "normal"], to: ["back", "normal"] },
   { from: ["back", "color"], to: ["refraction", "color"] },
-  { from: ["lathe", "normal"], to: ["refraction", "normal"] },
+  { from: ["flow", "normal"], to: ["refraction", "normal"] },
   { from: ["refraction", "color"], to: ["dispersion", "color"] },
   { from: ["dispersion", "color"], to: ["absorption", "color"] },
   { from: ["back", "depth"], to: ["absorption", "depth"] },
-  { from: ["lathe", "normal"], to: ["fresnel", "normal"] },
-  { from: ["lathe", "normal"], to: ["specular", "normal"] },
+  { from: ["flow", "normal"], to: ["fresnel", "normal"] },
+  { from: ["back", "color"], to: ["fresnel", "room"] },
+  { from: ["flow", "normal"], to: ["specular", "normal"] },
   { from: ["absorption", "color"], to: ["mix", "transmit"] },
   { from: ["fresnel", "color"], to: ["mix", "reflect"] },
   { from: ["fresnel", "fac"], to: ["mix", "fac"] },
@@ -75,6 +79,7 @@ function node(id: string, title: string, kind: keyof typeof HEAD, x: number, y: 
 // Which node mutes which stage.
 const MUTABLE: Record<string, Stage> = {
   background: "motion",
+  flow: "flow",
   back: "back",
   refraction: "refraction",
   dispersion: "dispersion",
@@ -99,6 +104,11 @@ export function createPipeline(host: HTMLElement, onMute: (stage: Stage) => void
         ${row("Piece", "pn-piece")}
         ${row("Verts", "pn-verts")}
         ${row("Sweep", "pn-sweep")}
+        ${sockOut("normal", "Normal", SOCK.vector)}`)}
+      ${node("flow", "Flow · Noise", "texture", 14, 362, 128, `
+        ${sockIn("normal", "Normal", SOCK.vector)}
+        ${row("Amount", "pn-flow")}
+        ${row("Field", "pn-field")}
         ${sockOut("normal", "Normal", SOCK.vector)}`)}
       ${node("back", "Back faces · RT", "texture", 166, 20, 132, `
         <canvas class="pn-thumb" data-thumb="back" width="128" height="80"></canvas>
@@ -126,18 +136,20 @@ export function createPipeline(host: HTMLElement, onMute: (stage: Stage) => void
         <div class="pn-row"><span>Tint</span><i class="pn-swatch"></i></div>
         ${row("Density", "pn-absorb")}
         ${sockOut("color", "Color", SOCK.color)}`)}
-      ${node("fresnel", "Fresnel · Env", "shader", 322, 158, 132, `
+      ${node("fresnel", "Fresnel · Metal", "shader", 322, 158, 132, `
         ${sockIn("normal", "Normal", SOCK.vector)}
+        ${sockIn("room", "Room (SSR)", SOCK.color)}
         ${row("F0", "pn-f0")}
+        ${row("Metal", "pn-metal")}
         ${row("Strength", "pn-fresnel")}
         ${sockOut("fac", "Fac", SOCK.float)}
         ${sockOut("color", "Reflection", SOCK.color)}`)}
-      ${node("specular", "Specular", "shader", 322, 300, 132, `
+      ${node("specular", "Specular", "shader", 322, 322, 132, `
         ${sockIn("normal", "Normal", SOCK.vector)}
         ${row("Lights", "pn-lights")}
         ${row("Shininess", "pn-shine")}
         ${sockOut("color", "Color", SOCK.color)}`)}
-      ${node("mix", "Mix · Glass", "shader", 322, 414, 132, `
+      ${node("mix", "Mix · Glass", "shader", 322, 432, 132, `
         ${sockIn("transmit", "Transmitted", SOCK.color)}
         ${sockIn("reflect", "Reflected", SOCK.color)}
         ${sockIn("fac", "Fac", SOCK.float)}
@@ -193,7 +205,7 @@ export function createPipeline(host: HTMLElement, onMute: (stage: Stage) => void
     set("pn-motion", s.stages.motion ? "on" : "paused");
     set("pn-piece", s.piece);
     set("pn-verts", s.verts.toLocaleString());
-    set("pn-sweep", s.piece === "rook" ? "192 seg" : "144 seg");
+    set("pn-sweep", "256 seg");
     set("pn-side", "Back");
     set("pn-ior", s.ior.toFixed(2));
     set("pn-thick", s.thickness.toFixed(2));
@@ -202,7 +214,11 @@ export function createPipeline(host: HTMLElement, onMute: (stage: Stage) => void
     set("pn-samples", "12");
     $(".pn-swatch").style.background = s.tint;
     set("pn-absorb", s.absorb.toFixed(2));
-    set("pn-f0", `${(((s.ior - 1) / (s.ior + 1)) ** 2 * 100).toFixed(1)}%`);
+    const f0 = ((s.ior - 1) / (s.ior + 1)) ** 2;
+    set("pn-f0", `${((f0 + (0.7 - f0) * s.metal) * 100).toFixed(1)}%`);
+    set("pn-metal", s.metal.toFixed(2));
+    set("pn-flow", s.stages.flow ? s.flow.toFixed(2) : "off");
+    set("pn-field", "simplex 3D");
     set("pn-fresnel", s.fresnel.toFixed(2));
     set("pn-lights", "2 + env");
     set("pn-shine", "220 / 120");

@@ -14,13 +14,15 @@ What makes glass read as glass, and why it looks good:
 | 2 | Edges of letters split into red and blue fringes, strongest near the silhouette | Rainbow fringes are the fingerprint of real optics; a fake with no fringes looks like plastic | [Dispersion](#dispersion) |
 | 3 | Thick parts (base, head) are darker and more tinted than the thin stem | It tells your eye the piece is *solid*, with volume, not a hollow shell | [Back faces + Beer-Lambert absorption](#back-faces-and-absorption) |
 | 4 | The rim and silhouette turn mirror-like, catching the room, while the middle stays clear | That brighter outline separates the piece from the background without drawing a line | [Fresnel + environment](#fresnel-and-the-environment) |
+| 4b | Pushed further, the whole surface mirrors the room's colours, like liquid chrome or mercury glass | A strong, coloured reflection everywhere reads as *metal*, and the background's type sliding over it adds motion | [Metal + screen-space reflection](#fresnel-and-the-environment) |
+| 4c | The surface isn't perfectly turned: reflections and refractions swim in slow, smooth swirls | It reads as a poured, fluid skin instead of cut, solid glass | [Flow](#flow) |
 | 5 | Inside thick parts there are dark and bright bands that don't match the background | Light that can't escape bounces around inside: total internal reflection. It adds depth | [Back faces (TIR)](#back-faces-and-absorption) |
 | 6 | Small hot highlights that glow a little | Sharp highlights say "smooth, hard surface"; the soft halo says "very bright" | [Specular + bloom](#specular-bloom-grain) |
 | 7 | It never sits still: the piece turns and the background slides | Refraction is subtle in a still image. Motion makes the bending obvious | [Motion](#the-background), auto-rotate |
 
 The strip below switches the stages on one at a time on the same frame:
-background only → refraction → dispersion → back faces and absorption →
-Fresnel and specular → bloom and grain.
+background only → refraction → dispersion and back faces → absorption,
+Fresnel and metal → flow and specular → bloom and grain.
 
 ![Stages switched on one at a time](./stages.jpg)
 
@@ -58,8 +60,8 @@ struck through and its links turn red).
 ```
 Background RT ─┐
                ├─► Back faces RT ─► Refraction ─► Dispersion ─► Absorption ─┐
-Lathe normals ─┘     (colour + depth)                               ▲        ├─► Mix ─► Bloom ─► Grain ─► Screen
-                                       Fresnel + env ───────────────┼────────┤
+Lathe ─► Flow ┘     (colour + depth)                               ▲        ├─► Mix ─► Bloom ─► Grain ─► Screen
+                                       Fresnel + metal + SSR ───────┼────────┤
                                        Specular ────────────────────┴────────┘
 ```
 
@@ -96,8 +98,9 @@ refraction is only as good as the normals.
 
 *In Three.js:* `pieces.ts` doesn't use `LatheGeometry` (it has a seam and
 no hooks). It resamples hand-placed `(radius, height)` points with a
-centripetal `CatmullRomCurve3` (no overshoot at the plinth's tight corners),
-sweeps them into a grid whose last column wraps to the first, and calls
+chordal `CatmullRomCurve3` into 420 points (chordal rounds the plinth's
+corners a little, so highlights roll smoothly over them instead of
+breaking), sweeps them through 256 segments into a grid whose last column wraps to the first, and calls
 `computeVertexNormals`. A per-vertex `deform(r, y, θ)` adds what isn't round:
 the rook's notches, the queen's crown points and the bishop's mitre cut. The
 king's cross is two `RoundedBoxGeometry`s merged in with `mergeGeometries`.
@@ -143,6 +146,20 @@ up the environment instead. The front pass then samples `backRT` instead of
 `backDist - frontDist` is the thickness for Beer-Lambert. The tint sets
 `σ = (1 - tint) · density`, so a blue tint absorbs red first.
 
+### Flow
+
+*Why:* real glass from a lathe is perfect, and perfect reads as *solid*.
+Liquids and molten metal never are: their surface carries slow, smooth
+undulations, and because reflections and refractions follow the normals,
+those undulations make the whole image swim.
+
+*In Three.js:* `flowNormal()` in `glass.ts` samples 3D simplex noise at the
+fragment's world position (drifting upward with time), takes its gradient
+with four lookups (finite differences), keeps only the part along the
+surface and tilts the normal by it. The mesh doesn't move; only the
+normals do, so the silhouette stays clean while the inside flows. Both
+glass passes use it, so the back faces flow too.
+
 ### Fresnel and the environment
 
 *Why:* every transparent surface reflects more at grazing angles. Look at a
@@ -152,8 +169,16 @@ sky. For glass, about 4% at head-on and close to 100% at the rim.
 *In Three.js:* Schlick's approximation,
 `F = F0 + (1 - F0)(1 - cos θ)^5` with `F0 = ((ior - 1)/(ior + 1))^2`, mixes
 the refracted colour with a reflection. There's no HDR file: `studioEnv()`
-is a few lines of maths (dark floor, soft sky, two tall softboxes), which is
-why the reflections look like a photo studio.
+is a few lines of maths (dark floor, soft sky, a horizon band and two
+Gaussian softboxes). Wide, soft gradients rather than hard boxes, because
+polished liquid metal reflects long smooth bands.
+
+**Metal** raises F0 from glass's ~4% towards a metal's ~70%, so the surface
+mirrors everywhere, not just at the rim, and tints the reflection by the
+glass tint (metals colour their reflections; glass doesn't). The reflection
+also includes the **room**: the background itself, looked up in screen
+space along the reflected ray (a cheap screen-space reflection), so the
+moving type slides across the chrome.
 
 ### Specular, bloom, grain
 
@@ -178,6 +203,8 @@ the paper colour of the background close to what was asked for.
 | Frost | Blur of the refracted lookup |
 | Tint, Absorption | Beer-Lambert colour and density |
 | Fresnel | Strength of rim reflections |
+| Metal | Glass (0) to liquid chrome (1): reflectivity and reflection tint |
+| Flow | How much the slow noise field bends the surface |
 | Bloom | Glow strength on highlights |
 | Background speed, Auto-rotate | Motion |
 | Stages | Mute any pipeline stage (same as clicking its node) |
@@ -189,13 +216,13 @@ the paper colour of the background close to what was asked for.
 | `index.html` | Canvas, controls panel, pipeline host |
 | `src/main.ts` | Renderer, orbit controls, render targets, the three-pass frame loop, post-processing, URL params |
 | `src/background.ts` | Type texture and the four animated backgrounds |
-| `src/pieces.ts` | Lathe builder with per-vertex deforms, the five piece profiles |
-| `src/glass.ts` | Back-face and front-face glass shaders, studio environment |
+| `src/pieces.ts` | Lathe builder (420 profile samples × 256 segments, chordal spline for soft corners) with per-vertex deforms, the five piece profiles |
+| `src/glass.ts` | Back-face and front-face glass shaders, studio environment, flow noise |
 | `src/pipeline.ts` | The Blender-style node graph panel |
 | `src/style.css` | Panel and node graph styles |
 
 ## Gallery
 
-| King, orbs, amber tint | Bishop, board, frosted | Rook, stripes, high dispersion |
+| King, orbs, amber tint (copper-like with Metal) | Bishop, board, frosted | Rook, stripes, high dispersion |
 | --- | --- | --- |
 | ![King](./detail-king.jpg) | ![Bishop](./detail-bishop.jpg) | ![Rook](./detail-rook.jpg) |
