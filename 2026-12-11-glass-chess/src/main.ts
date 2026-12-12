@@ -289,6 +289,7 @@ renderer.setAnimationLoop(() => {
   grain.uniforms.uTime!.value = t;
   glass.uniforms.uTime.value = t;
   controls.update(dt);
+  glass.uniforms.uProj.value.copy(camera.projectionMatrix);
 
   // A slow float and tilt, so the piece moves even with orbit paused.
   const bob = Math.sin(t * 0.8) * 0.05;

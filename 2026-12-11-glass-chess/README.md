@@ -11,6 +11,7 @@ What makes glass read as glass, and why it looks good:
 | # | What I noticed | Why it looks good | Recreated by |
 | --- | --- | --- | --- |
 | 1 | The background shows *through* the piece but bent: lines curve, the body works like a lens and flips or magnifies what's behind | Glass has almost no colour of its own. Its identity is the distortion, so the background is the material | [Refraction](#refraction) on [the background RT](#the-background) |
+| 1b | Thick parts (base, head) bend much harder than the thin stem, and the image inside is a squeezed, flipped copy, not a slightly shifted one | That gradient of distortion is what says *solid*. A uniform shift reads as a hollow shell with something painted on it | [Refraction through the solid](#refraction) (exit point from real thickness) |
 | 2 | Edges of letters split into red and blue fringes, strongest near the silhouette | Rainbow fringes are the fingerprint of real optics; a fake with no fringes looks like plastic | [Dispersion](#dispersion) |
 | 3 | Thick parts (base, head) are darker and more tinted than the thin stem | It tells your eye the piece is *solid*, with volume, not a hollow shell | [Back faces + Beer-Lambert absorption](#back-faces-and-absorption) |
 | 4 | The rim and silhouette turn mirror-like, catching the room, while the middle stays clear | That brighter outline separates the piece from the background without drawing a line | [Fresnel + environment](#fresnel-and-the-environment) |
@@ -21,8 +22,8 @@ What makes glass read as glass, and why it looks good:
 | 7 | It never sits still: the piece turns and the background slides | Refraction is subtle in a still image. Motion makes the bending obvious | [Motion](#the-background), auto-rotate |
 
 The strip below switches the stages on one at a time on the same frame:
-background only → refraction → dispersion and back faces → absorption,
-Fresnel and metal → flow and specular → bloom and grain.
+background only → refraction → back faces (the piece turns solid) →
+dispersion → absorption and Fresnel → flow, specular and bloom.
 
 ![Stages switched on one at a time](./stages.jpg)
 
@@ -112,11 +113,24 @@ index of refraction (IOR) says how much: 1.0 is air, 1.5 window glass, 2.4
 diamond.
 
 *In Three.js:* GLSL has `refract(V, N, eta)` built in, with `eta = 1/ior`
-going into glass. Real ray tracing would follow that ray through the scene;
-the screen-space fake asks "how far did the ray bend?" (`R - V`), moves that
-into view space, and shifts the lookup into the background texture by its
-`x, y`. **Thickness** scales the shift. **Frost** adds a small rotated jitter
-to each lookup, which blurs it like ground glass.
+going into glass. Real ray tracing would follow that ray through the scene.
+This does a short version of it in screen space:
+
+1. **Front face:** bend the view ray into the glass, walk along it for the
+   measured thickness (`backDist - frontDist`, see below) to get the exit
+   point, and project that point back to screen UV with the camera's
+   projection (passed in as `uProj`, since fragment shaders don't get
+   `projectionMatrix`).
+2. **Back face:** the back-face pass has already bent the ray a second time
+   at that spot (glass → air) and looked up the background, so the front
+   pass just reads `backRT` at the exit UV.
+
+Because the walk is as long as the glass is thick, the base and head
+behave like strong lenses (the image flips and squeezes) while the thin
+stem only nudges it. An earlier version shifted every pixel by the bend
+times a constant, which looked like a hollow shell. **Thickness** scales the
+walk. **Frost** adds a small rotated jitter to each lookup, which blurs it
+like ground glass.
 
 ### Dispersion
 
@@ -124,8 +138,10 @@ to each lookup, which blurs it like ground glass.
 than red), so white light fans out into colours. That's a prism.
 
 *In Three.js:* the refraction runs in a 12-sample loop. Each sample is one
-"wavelength" with its own IOR (`ior ± dispersion`), and adds its lookup
-weighted by a tiny spectrum (red → green → blue). Twelve samples instead of
+"wavelength" with its own IOR (`ior ± dispersion`), walks its own path
+through the solid, and adds its lookup weighted by a tiny spectrum (red →
+green → blue). Since the paths diverge the further they travel, thick parts
+split colour the most, as in a real prism. Twelve samples instead of
 three (R, G, B) give smooth rainbow fringes instead of three hard copies.
 
 ### Back faces and absorption

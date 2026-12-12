@@ -133,11 +133,11 @@ const COMMON = /* glsl */ `
   // Where on screen does a ray bent by refract() land? We take the bend
   // (refracted direction minus the straight-through view direction), move
   // it into view space and use its x/y as a UV offset.
-  vec2 refractOffset(vec3 V, vec3 N, float eta) {
+  vec2 refractOffset(vec3 V, vec3 N, float eta, float depth) {
     vec3 R = refract(V, N, eta);
     if (dot(R, R) < 1e-4) return vec2(0.0); // total internal reflection
     vec3 bend = (viewMatrix * vec4(R - V, 0.0)).xyz;
-    return bend.xy * uThickness * 0.12 * uRefractOn;
+    return bend.xy * uThickness * 0.12 * depth * uRefractOn;
   }
 
   // Spectral weights for a sample at t ∈ [0,1] (red → violet).
@@ -148,7 +148,12 @@ const COMMON = /* glsl */ `
   // Refraction + dispersion + frost in one loop. Each sample is one
   // wavelength with its own IOR (Cauchy: shorter wavelengths bend more),
   // and a small rotated jitter that blurs the lookup like frosted glass.
-  vec3 transmitted(vec3 V, vec3 N, bool entering) {
+  //
+  // depth scales the shift: a ray that crosses more glass before it
+  // leaves has drifted further, so thick parts bend (and split colours)
+  // more than thin ones. That gradient is what makes a piece read as a
+  // solid lens rather than a thin shell with something painted on it.
+  vec3 transmitted(vec3 V, vec3 N, bool entering, float depth) {
     vec2 uv = gl_FragCoord.xy / uRes;
     const int SAMPLES = 12;
     vec3 sum = vec3(0.0), wsum = vec3(0.0);
@@ -157,7 +162,7 @@ const COMMON = /* glsl */ `
       float t = (float(i) + jitter) / float(SAMPLES);
       float ior = uIor + uDispersion * uDispersionOn * (t - 0.5) * 2.0;
       float eta = entering ? 1.0 / ior : ior;
-      vec2 off = refractOffset(V, N, eta);
+      vec2 off = refractOffset(V, N, eta, depth);
       float a = (float(i) * 2.39996 + jitter * 6.283);
       float rad = sqrt((float(i) + 0.5) / float(SAMPLES)) * uFrost * 0.035;
       vec2 frost = vec2(cos(a), sin(a)) * rad;
@@ -184,6 +189,7 @@ function createUniforms() {
     uFresnel: { value: 1 },
     uMetal: { value: 0.5 },
     uTime: { value: 0 },
+    uProj: { value: new THREE.Matrix4() },
     uFlow: { value: 0.4 },
     uFlowOn: { value: 1 },
     uRefractOn: { value: 1 },
@@ -209,7 +215,7 @@ export function createGlass() {
       void main() {
         vec3 V = normalize(vWorldPos - cameraPosition);
         vec3 N = -flowNormal(normalize(vNormal), vWorldPos);
-        vec3 col = transmitted(V, N, false);
+        vec3 col = transmitted(V, N, false, 1.0);
         // Rays that can't escape (total internal reflection) bounce back
         // in and pick up the environment instead: the dark/bright bands
         // you see inside thick glass.
@@ -230,22 +236,55 @@ export function createGlass() {
       uniform vec3 uTint;
       uniform float uAbsorb, uFresnel, uMetal;
       uniform float uAbsorbOn, uFresnelOn, uSpecOn, uBackOn;
+      uniform mat4 uProj; // fragment shaders don't get projectionMatrix
 
       void main() {
         vec3 V = normalize(vWorldPos - cameraPosition);
         vec3 N = flowNormal(normalize(vNormal), vWorldPos);
         vec2 uv = gl_FragCoord.xy / uRes;
 
-        // Refraction (+ dispersion, frost) of whatever is behind: the
-        // back-face pass if it's on, else the bare background.
-        vec3 col = transmitted(V, N, true);
-
-        // Beer-Lambert: light fades exponentially with distance travelled
-        // in the glass, faster for the colours the glass absorbs. The
-        // thickness is back-wall depth minus front-wall depth.
+        // Thickness: back-wall depth (from the back-face pass) minus
+        // front-wall depth. It drives both the lens strength and absorption.
         float frontDist = length(vWorldPos - cameraPosition);
         float backDist = texture2D(uScene, uv).a;
         float thick = (uBackOn > 0.5 && backDist > 0.0) ? max(backDist - frontDist, 0.0) : 0.35;
+
+        // Refraction through a solid: follow the bent ray *inside* the
+        // glass for the thickness we measured, project where it comes out
+        // back onto the screen, and read the back-face pass there (which
+        // has already done the second bend, glass → air). Thick parts send
+        // the ray far, so the base and head flip and squeeze the scene
+        // like a real lens; the thin stem barely moves it. One ray per
+        // wavelength, so the colours land in different places.
+        vec3 col;
+        {
+          const int SAMPLES = 12;
+          vec3 sum = vec3(0.0), wsum = vec3(0.0);
+          float jitter = hash(gl_FragCoord.xy);
+          for (int i = 0; i < SAMPLES; i++) {
+            float t = (float(i) + jitter) / float(SAMPLES);
+            float ior = uIor + uDispersion * uDispersionOn * (t - 0.5) * 2.0;
+            vec3 Ri = refract(V, N, 1.0 / ior);
+            vec3 travel = mix(V, Ri, uRefractOn) * thick * uThickness;
+            vec4 clip = uProj * viewMatrix * vec4(vWorldPos + travel, 1.0);
+            vec2 uvE = mix(uv, clip.xy / clip.w * 0.5 + 0.5, uRefractOn);
+            float a = float(i) * 2.39996 + jitter * 6.283;
+            vec2 frost = vec2(cos(a), sin(a)) * sqrt((float(i) + 0.5) / float(SAMPLES)) * uFrost * 0.035;
+            vec3 w = uDispersionOn > 0.5 ? spectrum(t) : vec3(1.0);
+            sum += texture2D(uScene, uvE + frost).rgb * w;
+            wsum += w;
+          }
+          col = sum / wsum;
+        }
+
+        // Light that bounced off the inside of the far wall: the refracted
+        // ray, mirrored by the back surface, picking up the studio. Faint,
+        // and only where there's depth: it fills the volume.
+        vec3 Rin = refract(V, N, 1.0 / uIor);
+        col += studioEnv(reflect(Rin, N)) * 0.06 * thick * uRefractOn;
+
+        // Beer-Lambert: light fades exponentially with distance travelled
+        // in the glass, faster for the colours the glass absorbs.
         vec3 absorbCoef = (1.0 - uTint) * uAbsorb * 2.5;
         col *= mix(vec3(1.0), exp(-absorbCoef * thick), uAbsorbOn);
 
