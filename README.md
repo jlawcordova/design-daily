@@ -18,8 +18,11 @@ bun run dev
 | Date | Entry | Concepts |
 | --- | --- | --- |
 | 2026-12-09 | [Voxel Island](./2026-12-09-voxel-island) | Isometric ortho camera, low-res render + nearest upscale, toon lighting, depth/normal outlines, `onBeforeCompile` water shader |
+| 2026-12-12 | [Pop-up Garden](./2026-12-12-popup-garden) | Pop-up mechanisms as rigid linkages (V-fold, parallel fold), page-driven kinematics, die-cut extruded card, triplanar paper grain + derivative bump, shadow maps, GTAO |
 
 [![Voxel Island](./2026-12-09-voxel-island/preview.png)](./2026-12-09-voxel-island)
+
+[![Pop-up Garden](./2026-12-12-popup-garden/preview.png)](./2026-12-12-popup-garden)
 
 ## How I approach a look
 
