@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pop-up Garden · design-daily 2026-12-12</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,800&display=block" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <p class="credit">Design Daily · 2026-12-12 · <b>Pop-up</b> · drag a page to turn it · drag the table to orbit</p>
+
+    <nav class="turner" aria-label="Turn pages">
+      <button type="button" id="prev" aria-label="Previous spread">‹</button>
+      <span id="dots"></span>
+      <button type="button" id="next" aria-label="Next spread">›</button>
+    </nav>
+
+    <!-- Pipeline as a node graph (src/pipeline.ts). -->
+    <aside class="pipeline" id="pipeline" aria-label="Pop-up pipeline node graph"></aside>
+    <button class="pipeline-tab" id="pipeline-tab" type="button" hidden>Pipeline <kbd>P</kbd></button>
+
+    <form class="panel" id="panel" onsubmit="return false">
+      <p class="panel__title">Pop-up <kbd>H</kbd> hides · <kbd>←</kbd><kbd>→</kbd> turn · <kbd>Space</kbd> auto</p>
+      <label class="range">Turn time <output data-for="turn" data-digits="1"></output>
+        <input type="range" name="turn" min="0.4" max="5" step="0.1" value="1.8" /></label>
+      <label class="range"><span><input type="checkbox" name="auto" /> Auto-flip</span></label>
+      <label class="range">Card thickness <output data-for="thick" data-digits="1"></output>
+        <input type="range" name="thick" min="0.2" max="3" step="0.1" value="1" /></label>
+      <label class="range">Grain scale <output data-for="gscale" data-digits="1"></output>
+        <input type="range" name="gscale" min="0.5" max="6" step="0.1" value="2.2" /></label>
+      <label class="range">Fibre tone <output data-for="tone"></output>
+        <input type="range" name="tone" min="0" max="3" step="0.05" value="1" /></label>
+      <label class="range">Fibre relief <output data-for="relief"></output>
+        <input type="range" name="relief" min="0" max="4" step="0.05" value="1" /></label>
+      <div class="pair">
+        <label class="range">Sun azimuth <output data-for="az" data-digits="0"></output>
+          <input type="range" name="az" min="-180" max="180" step="1" value="-128" /></label>
+        <label class="range">Elevation <output data-for="el" data-digits="0"></output>
+          <input type="range" name="el" min="8" max="85" step="1" value="42" /></label>
+      </div>
+      <label class="range">AO radius <output data-for="ao"></output>
+        <input type="range" name="ao" min="0.02" max="0.5" step="0.01" value="0.14" /></label>
+      <fieldset class="stages">
+        <legend>Stages (or click nodes)</legend>
+        <label><input type="checkbox" name="stage" value="kinematics" checked /> Kinematics</label>
+        <label><input type="checkbox" name="stage" value="print" checked /> Print</label>
+        <label><input type="checkbox" name="stage" value="grain" checked /> Grain</label>
+        <label><input type="checkbox" name="stage" value="edges" checked /> Edges</label>
+        <label><input type="checkbox" name="stage" value="shadows" checked /> Shadows</label>
+        <label><input type="checkbox" name="stage" value="ao" checked /> AO</label>
+        <label><input type="checkbox" name="stage" value="vignette" checked /> Vignette</label>
+      </fieldset>
+    </form>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

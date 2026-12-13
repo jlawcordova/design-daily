@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Velvet Flower · design-daily 2026-12-13</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+
+    <p class="credit">Design Daily · 2026-12-13 · <b>Velvet Flower</b> · move the pointer to move the light</p>
+
+    <!-- Pipeline as a node graph (src/pipeline.ts). -->
+    <aside class="pipeline" id="pipeline" aria-label="Flower shader node graph" hidden></aside>
+    <button class="pipeline-tab" id="pipeline-tab" type="button">Pipeline <kbd>P</kbd></button>
+
+    <form class="panel" id="panel" onsubmit="return false">
+      <p class="panel__title">Velvet Flower <kbd>H</kbd> hides · <kbd>P</kbd> graph</p>
+      <label class="range">Speckle density <output data-for="density"></output>
+        <input type="range" name="density" min="0" max="1.6" step="0.01" value="1" /></label>
+      <label class="range">Dot size <output data-for="dotSize"></output>
+        <input type="range" name="dotSize" min="0.5" max="2.5" step="0.01" value="1" /></label>
+      <label class="range">Velvet sheen <output data-for="sheen"></output>
+        <input type="range" name="sheen" min="0" max="2" step="0.01" value="0.9" /></label>
+      <label class="range">Sugar sparkle <output data-for="sparkle"></output>
+        <input type="range" name="sparkle" min="0" max="3" step="0.01" value="1" /></label>
+      <label class="range">Veins <output data-for="veins"></output>
+        <input type="range" name="veins" min="0" max="1.5" step="0.01" value="0.45" /></label>
+      <label class="range">Translucency <output data-for="transl"></output>
+        <input type="range" name="transl" min="0" max="1.5" step="0.01" value="0.7" /></label>
+      <label class="range">Ruffle <output data-for="ruffle"></output>
+        <input type="range" name="ruffle" min="0" max="3" step="0.01" value="1" /></label>
+      <label class="range">Grain <output data-for="grain"></output>
+        <input type="range" name="grain" min="0" max="3" step="0.01" value="1" /></label>
+      <div class="pair">
+        <label class="select">Backdrop
+          <select name="backdrop"><option value="0">Sage</option><option value="1">Paper</option></select></label>
+        <label class="select">View
+          <select name="view">
+            <option value="0">Final</option>
+            <option value="1">Distance</option>
+            <option value="2">Normals</option>
+            <option value="3">Speckle</option>
+            <option value="4">Light only</option>
+          </select></label>
+      </div>
+      <label class="range"><span><input type="checkbox" name="drift" checked /> Drift light when idle</span></label>
+      <fieldset class="stages">
+        <legend>Stages (or click nodes)</legend>
+        <label><input type="checkbox" name="stage" value="folds" checked /> Folds</label>
+        <label><input type="checkbox" name="stage" value="throat" checked /> Throat</label>
+        <label><input type="checkbox" name="stage" value="speckle" checked /> Speckle</label>
+        <label><input type="checkbox" name="stage" value="veins" checked /> Veins</label>
+        <label><input type="checkbox" name="stage" value="sheen" checked /> Sheen</label>
+        <label><input type="checkbox" name="stage" value="sparkle" checked /> Sparkle</label>
+        <label><input type="checkbox" name="stage" value="transl" checked /> Transl.</label>
+        <label><input type="checkbox" name="stage" value="shadow" checked /> Shadow</label>
+        <label><input type="checkbox" name="stage" value="grain" checked /> Grain</label>
+      </fieldset>
+    </form>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "farm-tactics",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --hot ./index.html ./jeepney.html",
+    "build": "bun build ./index.html ./jeepney.html --outdir dist --minify",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^5.9.0"
+  }
+}

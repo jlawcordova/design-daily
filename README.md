@@ -20,8 +20,23 @@ bun run dev
 | Date | Entry | Concepts |
 | --- | --- | --- |
 | 2026-12-09 | [Voxel Island](./2026-12-09-voxel-island) | Isometric ortho camera, low-res render + nearest upscale, toon lighting, depth/normal outlines, `onBeforeCompile` water shader |
+| 2026-12-09 | [Farm Tactics](./2026-12-09-farm-tactics) | 2:1 dimetric camera, object-id ink outlines, palette quantization, grid path-finding; `/jeepney` page: moving diorama with ease-out-back pop-in and alpha-hash dissolve, drag-to-seat combos, conductor fare loop |
+| 2026-12-10 | [Print Magazine](./2026-12-10-print-magazine) | CMYK separation + UCR, threshold-array AM/FM halftone, screen angles, multiply overprint, misregistration, SVG ink bleed + paper grain, editorial CSS grid, riso spot inks |
+| 2026-12-11 | [Glass Chess](./2026-12-11-glass-chess) | Lathe geometry, screen-space refraction, per-wavelength dispersion, back-face depth pass, Beer-Lambert absorption, Fresnel, bloom |
+| 2026-12-12 | [Pop-up Garden](./2026-12-12-popup-garden) | Pop-up mechanisms as rigid linkages (V-fold, parallel fold), page-driven kinematics, die-cut extruded card, triplanar paper grain + derivative bump, shadow maps, GTAO |
+| 2026-12-13 | [Velvet Flower](./2026-12-13-velvet-flower) | 2D SDF petals, painter's-algorithm layering, height field → finite-difference normals, wrap lighting with blue shade, thresholded-noise speckle, velvet rim sheen, Voronoi sparkle |
 
 [![Voxel Island](./2026-12-09-voxel-island/preview.png)](./2026-12-09-voxel-island)
+
+[![Farm Tactics](./2026-12-09-farm-tactics/preview.png)](./2026-12-09-farm-tactics)
+
+[![Print Magazine](./2026-12-10-print-magazine/preview.png)](./2026-12-10-print-magazine)
+
+[![Glass Chess](./2026-12-11-glass-chess/preview.png)](./2026-12-11-glass-chess)
+
+[![Pop-up Garden](./2026-12-12-popup-garden/preview.png)](./2026-12-12-popup-garden)
+
+[![Velvet Flower](./2026-12-13-velvet-flower/preview.png)](./2026-12-13-velvet-flower)
 
 ## How I approach a look
 
@@ -47,7 +62,8 @@ as a finished frame, and the whole line runs again ~60 times a second.
 ### Decompose the look, then pick methods
 
 1. **Observe.** Collect 5–10 references and list concrete properties, not
-   vibes ("dots get bigger in dark areas", not "magazine filter").
+   vibes ("dots get bigger in dark areas", not "magazine filter"). Write
+   them down in the entry's README (see *Collect observations* below).
 2. **Explain the cause.** Ask what physically produces each property. The
    cause usually names the technique (e.g. printing is ink-or-no-ink per spot
    → threshold against a pattern → halftone/dithering).
@@ -63,6 +79,37 @@ as a finished frame, and the whole line runs again ~60 times a second.
 
 Rule of thumb: if you're writing a formula *per pixel*, it's shader work,
 whether the scene is 2D or 3D.
+
+### Collect observations
+
+Observations are the raw material, and they're easy to lose. So every
+entry's README **opens with an `## Observe` section**, written before the
+code, in the same shape every time:
+
+1. **Reference.** A photo or screenshot saved in the entry folder
+   (`reference.png`), with a link to where it came from.
+2. **What I noticed, and why it looks good.** A table with one row per
+   property:
+
+   | # | What I noticed | Why it looks good | Recreated by |
+   | --- | --- | --- | --- |
+   | 1 | Concrete and visible ("letters split into red/blue at the edges") | What it tells your eye ("that's real optics, not plastic") | Link to the pipeline stage / README section |
+
+3. **Stage strip.** One frame with the stages switched on one at a time
+   (a `stages.jpg`), so each row of the table can be seen in isolation.
+
+Why this shape:
+
+- **"Recreated by" closes the loop.** Every observation has to land on a
+  stage, and every stage has to answer to an observation. A stage nobody
+  noticed is a candidate to cut; an observation with no stage is the next
+  thing to build.
+- **Recall by property, not by day.** Because the rows are concrete, you
+  can search the repo for a property later (`grep -ri "fringe" */README.md`)
+  and find the entry and the code that made it.
+- **Muting proves it.** The node graph's mute (or `?mute=` in the URL)
+  lets you check a row: switch the stage off and the property should
+  disappear.
 
 ### The toolbox
 
@@ -96,7 +143,9 @@ palette/dither passes) can go in a `packages/kit` Bun workspace package:
 
 1. `mkdir YYYY-MM-DD-name && cd $_ && bun init`
 2. Build the thing, keep it runnable with `bun run dev`.
-3. Write a README covering the *why* of every technique, plus a `preview.png`.
+3. Write a README that opens with an **Observe** section (reference,
+   noticed properties, linked stages), then covers the *why* of every
+   technique, plus a `preview.png`.
 4. Add a row to the table above. The site's index reads the title and
    concepts from that row, and the description from the README's first
    paragraph.
