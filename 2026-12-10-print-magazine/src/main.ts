@@ -1,5 +1,6 @@
 import { ART } from "./art.ts";
 import { createPipeline } from "./pipeline.ts";
+import { mobileDock, SMALL } from "./mobile.ts";
 import { PLATES, SCREEN_ANGLES, screenPlate, separate, type Plate, type Screen } from "./halftone.ts";
 
 type Press = "cmyk" | "riso";
@@ -38,9 +39,17 @@ const panel = document.getElementById("panel") as HTMLFormElement;
 const ucr = () => (state.press === "cmyk" ? 0.85 : 0);
 
 let scale = 1;
+const small = matchMedia(SMALL);
 function fit() {
-  scale = Math.min((innerWidth - 24) / 1480, (innerHeight - 24) / 1000);
-  stage.style.setProperty("--s", String(scale));
+  // A phone held upright: fit one page (plus its margin) to the width and let
+  // the spread scroll sideways, snapping page to page, instead of shrinking
+  // the whole sheet to a sliver. Pinch-zoom still works for the fine print.
+  const pan = small.matches && innerHeight > innerWidth;
+  document.documentElement.toggleAttribute("data-pan", pan);
+  scale = pan
+    ? Math.min((innerWidth - 16) / 740, (innerHeight - 24) / 1000)
+    : Math.min((innerWidth - 24) / 1480, (innerHeight - 24) / 1000);
+  document.documentElement.style.setProperty("--s", String(scale));
 }
 
 /** Device pixels per CSS pixel for the plate canvases. */
@@ -351,6 +360,8 @@ for (const [name, value] of params) {
 }
 if (params.get("panel") === "0") panel.hidden = true;
 togglePipeline(params.get("pipeline") !== "0");
+// Phones: graph and controls start closed behind a dock (desktop unchanged).
+mobileDock({ panel, pipeline: pipelineEl, togglePipeline, collapse: !params.has("pipeline") && !params.has("panel") });
 
 fit();
 applyMisregistration();

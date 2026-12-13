@@ -32,3 +32,6 @@ body {
 .caption a {
   color: inherit;
 }
+
+/* Touch: taps on the scene are for the water, not the page. */
+#scene { touch-action: none; }
