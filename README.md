@@ -18,8 +18,11 @@ bun run dev
 | Date | Entry | Concepts |
 | --- | --- | --- |
 | 2026-12-09 | [Voxel Island](./2026-12-09-voxel-island) | Isometric ortho camera, low-res render + nearest upscale, toon lighting, depth/normal outlines, `onBeforeCompile` water shader |
+| 2026-12-13 | [Velvet Flower](./2026-12-13-velvet-flower) | 2D SDF petals, painter's-algorithm layering, height field → finite-difference normals, wrap lighting with blue shade, thresholded-noise speckle, velvet rim sheen, Voronoi sparkle |
 
 [![Voxel Island](./2026-12-09-voxel-island/preview.png)](./2026-12-09-voxel-island)
+
+[![Velvet Flower](./2026-12-13-velvet-flower/preview.png)](./2026-12-13-velvet-flower)
 
 ## How I approach a look
 
