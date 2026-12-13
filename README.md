@@ -24,6 +24,7 @@ bun run dev
 | 2026-12-10 | [Print Magazine](./2026-12-10-print-magazine) | CMYK separation + UCR, threshold-array AM/FM halftone, screen angles, multiply overprint, misregistration, SVG ink bleed + paper grain, editorial CSS grid, riso spot inks |
 | 2026-12-11 | [Glass Chess](./2026-12-11-glass-chess) | Lathe geometry, screen-space refraction, per-wavelength dispersion, back-face depth pass, Beer-Lambert absorption, Fresnel, bloom |
 | 2026-12-12 | [Pop-up Garden](./2026-12-12-popup-garden) | Pop-up mechanisms as rigid linkages (V-fold, parallel fold), page-driven kinematics, die-cut extruded card, triplanar paper grain + derivative bump, shadow maps, GTAO |
+| 2026-12-13 | [Velvet Flower](./2026-12-13-velvet-flower) | 2D SDF petals, painter's-algorithm layering, height field → finite-difference normals, wrap lighting with blue shade, thresholded-noise speckle, velvet rim sheen, Voronoi sparkle |
 
 [![Voxel Island](./2026-12-09-voxel-island/preview.png)](./2026-12-09-voxel-island)
 
@@ -34,6 +35,8 @@ bun run dev
 [![Glass Chess](./2026-12-11-glass-chess/preview.png)](./2026-12-11-glass-chess)
 
 [![Pop-up Garden](./2026-12-12-popup-garden/preview.png)](./2026-12-12-popup-garden)
+
+[![Velvet Flower](./2026-12-13-velvet-flower/preview.png)](./2026-12-13-velvet-flower)
 
 ## How I approach a look
 
