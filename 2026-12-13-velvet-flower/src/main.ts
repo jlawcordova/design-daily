@@ -1,5 +1,6 @@
 import { createRenderer, type Uniforms } from "./renderer.ts";
 import { STAGES, STAGE_BIT, THUMBS, createPipeline, type Stage } from "./pipeline.ts";
+import { mobileDock } from "./mobile.ts";
 
 const canvas = document.getElementById("view") as HTMLCanvasElement;
 const main = createRenderer(canvas);
@@ -153,6 +154,10 @@ function togglePipeline(show = pipelineEl.hidden) {
 }
 pipelineTab.addEventListener("click", () => togglePipeline(true));
 if (params.has("graph")) togglePipeline(true);
+// Phones: graph and controls start closed behind a dock (desktop unchanged).
+if (!params.has("clean")) {
+  mobileDock({ panel, pipeline: pipelineEl, togglePipeline, collapse: !params.has("graph") && !params.has("panel") });
+}
 
 addEventListener("keydown", (e) => {
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) {

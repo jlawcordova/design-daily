@@ -9,6 +9,7 @@ import { BACKGROUNDS, createBackground, type Background } from "./background.ts"
 import { createGlass, STAGES, type Stage } from "./glass.ts";
 import { buildPiece, type Piece } from "./pieces.ts";
 import { createPipeline } from "./pipeline.ts";
+import { mobileDock } from "./mobile.ts";
 
 // ---------------------------------------------------------------------------
 // Renderer, camera, orbit
@@ -274,6 +275,8 @@ if (params.has("az")) {
 readPanel();
 resize();
 togglePipeline(params.get("pipeline") !== "0");
+// Phones: graph and controls start closed behind a dock (desktop unchanged).
+mobileDock({ panel, pipeline: pipelineEl, togglePipeline, collapse: !params.has("pipeline") && !params.has("panel") });
 
 // ---------------------------------------------------------------------------
 // Frame loop

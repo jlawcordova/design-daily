@@ -12,6 +12,7 @@ import { ROBOT } from "./robot.ts";
 import { solveVFold } from "./folds.ts";
 import { fibreCanvas, paperMaterial, paperUniforms } from "./paper.ts";
 import { STAGES, createPipeline, type Stage } from "./pipeline.ts";
+import { mobileDock } from "./mobile.ts";
 
 // Fonts first: the page art is painted into canvases once, so the serif has
 // to be ready before the first stroke (falls back to Georgia offline).
@@ -453,6 +454,10 @@ readPanel();
 resize();
 togglePipeline(params.get("pipeline") !== "0" && params.get("ui") !== "0");
 pipelineTab.hidden = !pipelineEl.hidden || params.get("ui") === "0";
+// Phones: graph and controls start closed behind a dock (desktop unchanged).
+if (params.get("ui") !== "0") {
+  mobileDock({ panel, pipeline: pipelineEl, togglePipeline, collapse: !params.has("pipeline") && !params.has("panel") });
+}
 
 // ---------------------------------------------------------------------------
 // Frame loop

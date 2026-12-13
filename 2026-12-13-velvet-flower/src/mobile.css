@@ -1,0 +1,93 @@
+/* ------------------------------------------------------------------------
+   Small screens (src/mobile.ts): panels close behind a dock of two buttons.
+   Desktop is untouched: everything here sits inside the media query.
+   ------------------------------------------------------------------------ */
+.dock { display: none; }
+
+@media (max-width: 760px), (max-height: 500px) {
+  .dock {
+    position: fixed;
+    top: calc(10px + env(safe-area-inset-top));
+    right: calc(10px + env(safe-area-inset-right));
+    z-index: 60;
+    display: flex;
+    gap: 6px;
+  }
+  .dock button {
+    min-height: 36px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(20 20 20 / 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #eee;
+    font: 500 13px system-ui, sans-serif;
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.25);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dock button[aria-pressed="true"] { background: #f2f2f2; color: #111; }
+
+  /* The dock replaces the desktop "Pipeline P" tab. */
+  .pipeline-tab { display: none !important; }
+
+  /* Node graph: a full-screen sheet that pans in both directions. */
+  .pipeline {
+    inset: 0;
+    width: auto;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    z-index: 55;
+  }
+  .pipeline .pn-canvas { min-width: 620px; }
+  .pn-bar { padding-right: 190px; }
+  .pn-hint { display: none; }
+
+  /* Controls: a bottom sheet that leaves the top of the view visible. */
+  .panel {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    width: auto;
+    max-height: 48dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 12px 18px calc(14px + env(safe-area-inset-bottom));
+    border-radius: 16px 16px 0 0;
+    font-size: 13px;
+    z-index: 50;
+  }
+  .panel__title { display: none; }
+  .panel input[type="range"] { height: 26px; }
+  .panel .stages label, .panel fieldset label { font-size: 13px; padding: 3px 0; }
+
+  /* Short credit line, clear of the dock. */
+  .credit {
+    left: calc(10px + env(safe-area-inset-left));
+    right: auto;
+    top: calc(10px + env(safe-area-inset-top));
+    bottom: auto;
+    max-width: calc(100vw - 210px);
+    line-height: 1.35;
+    white-space: normal;
+  }
+  [data-sheet-open] .credit { visibility: hidden; }
+}
+
+/* Short landscape phone: controls on the right instead of the bottom. */
+@media (max-height: 500px) and (min-width: 761px) {
+  .panel {
+    left: auto;
+    top: calc(56px + env(safe-area-inset-top));
+    width: 300px;
+    max-height: none;
+    border-radius: 16px 0 0 0;
+  }
+}
