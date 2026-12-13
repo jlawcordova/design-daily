@@ -28,8 +28,16 @@ const CRUISE = 3.5; // street scroll speed, tiles per second
 // ------------------------------------------------------------------ renderer (as in the farm)
 const TILE_PX = 32;
 const params = new URLSearchParams(location.search);
-const pixelFor = () =>
-  Math.max(1, Number(params.get("px")) || Math.floor(Math.min(innerWidth / 560, innerHeight / 340)));
+/** CSS pixels per art pixel. A phone held upright is narrower than the street,
+ *  so there an art pixel may be smaller than a CSS pixel: a whole number of
+ *  device pixels, which keeps the squares crisp. */
+const pixelFor = () => {
+  if (params.has("px")) return Math.max(1, Number(params.get("px")));
+  const fit = Math.min(innerWidth / 560, innerHeight / 340);
+  if (fit >= 1) return Math.floor(fit);
+  const dpr = Math.min(3, devicePixelRatio || 1);
+  return Math.max(1, Math.floor(fit * dpr)) / dpr;
+};
 let PIXEL = pixelFor();
 let stage = Number(params.get("stage")) || 4;
 

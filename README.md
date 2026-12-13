@@ -149,6 +149,13 @@ palette/dither passes) can go in a `packages/kit` Bun workspace package:
 4. Add a row to the table above. The site's index reads the title and
    concepts from that row, and the description from the README's first
    paragraph.
+5. Make it work on a phone held upright. Copy `src/mobile.ts` and
+   `src/mobile.css` from the latest entry, link the CSS after `style.css`,
+   and call `mobileDock({ panel, pipeline, togglePipeline })` after the
+   panels are set up: on small screens the node graph and controls start
+   closed behind a **Pipeline / Controls** dock (full-screen graph, bottom
+   sheet controls), and desktop is unchanged. Give canvases you drag on
+   `touch-action: none` and handle `pointer*` events, so touch works too.
 
 ## The site
 
