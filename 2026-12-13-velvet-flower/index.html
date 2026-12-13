@@ -18,6 +18,26 @@
 
     <form class="panel" id="panel" onsubmit="return false">
       <p class="panel__title">Velvet Flower <kbd>H</kbd> hides · <kbd>P</kbd> graph</p>
+      <label class="select">Mode
+        <select name="mode">
+          <option value="flower">Flower</option>
+          <option value="flat">Flat page (texture only)</option>
+        </select></label>
+      <div class="flat-only">
+        <label class="range">Pattern scale <output data-for="scale"></output>
+          <input type="range" name="scale" min="0.3" max="3" step="0.01" value="1" /></label>
+        <label class="range">Violet coverage <output data-for="coverage"></output>
+          <input type="range" name="coverage" min="0" max="2" step="0.01" value="1" /></label>
+        <label class="range">White flecks <output data-for="flecks"></output>
+          <input type="range" name="flecks" min="0" max="2" step="0.01" value="1" /></label>
+        <label class="range">Fleck size <output data-for="fleckSize"></output>
+          <input type="range" name="fleckSize" min="0.4" max="2.5" step="0.01" value="1" /></label>
+        <label class="range">Throat yellow <output data-for="yellow"></output>
+          <input type="range" name="yellow" min="0" max="2" step="0.01" value="1" /></label>
+        <label class="range">Softness <output data-for="soft"></output>
+          <input type="range" name="soft" min="0" max="2" step="0.01" value="1" /></label>
+      </div>
+      <div class="flower-only">
       <label class="range">Speckle density <output data-for="density"></output>
         <input type="range" name="density" min="0" max="1.6" step="0.01" value="1" /></label>
       <label class="range">Dot size <output data-for="dotSize"></output>
@@ -26,14 +46,18 @@
         <input type="range" name="sheen" min="0" max="2" step="0.01" value="0.9" /></label>
       <label class="range">Sugar sparkle <output data-for="sparkle"></output>
         <input type="range" name="sparkle" min="0" max="3" step="0.01" value="1" /></label>
+      </div>
       <label class="range">Veins <output data-for="veins"></output>
         <input type="range" name="veins" min="0" max="1.5" step="0.01" value="0.45" /></label>
+      <div class="flower-only">
       <label class="range">Translucency <output data-for="transl"></output>
         <input type="range" name="transl" min="0" max="1.5" step="0.01" value="0.7" /></label>
       <label class="range">Ruffle <output data-for="ruffle"></output>
         <input type="range" name="ruffle" min="0" max="3" step="0.01" value="1" /></label>
+      </div>
       <label class="range">Grain <output data-for="grain"></output>
         <input type="range" name="grain" min="0" max="3" step="0.01" value="1" /></label>
+      <div class="flower-only">
       <div class="pair">
         <label class="select">Backdrop
           <select name="backdrop"><option value="0">Sage</option><option value="1">Paper</option></select></label>
@@ -59,6 +83,7 @@
         <label><input type="checkbox" name="stage" value="shadow" checked /> Shadow</label>
         <label><input type="checkbox" name="stage" value="grain" checked /> Grain</label>
       </fieldset>
+      </div>
     </form>
 
     <script type="module" src="./src/main.ts"></script>

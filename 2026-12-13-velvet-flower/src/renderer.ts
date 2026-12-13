@@ -18,6 +18,12 @@ export type Uniforms = {
   ruffle: number;
   grain: number;
   backdrop: number;
+  // flat mode
+  coverage: number;
+  fleckSize: number;
+  flecks: number;
+  soft: number;
+  yellow: number;
 };
 
 function compile(gl: WebGL2RenderingContext, type: number, src: string) {
@@ -28,17 +34,21 @@ function compile(gl: WebGL2RenderingContext, type: number, src: string) {
   return sh;
 }
 
-export function createRenderer(canvas: HTMLCanvasElement) {
+export function createRenderer(canvas: HTMLCanvasElement, frag: string = FRAG) {
   const gl = canvas.getContext("webgl2", { antialias: false, preserveDrawingBuffer: false })!;
   if (!gl) throw new Error("WebGL2 is not available");
   const prog = gl.createProgram()!;
   gl.attachShader(prog, compile(gl, gl.VERTEX_SHADER, VERT));
-  gl.attachShader(prog, compile(gl, gl.FRAGMENT_SHADER, FRAG));
+  gl.attachShader(prog, compile(gl, gl.FRAGMENT_SHADER, frag));
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) ?? "link error");
   gl.useProgram(prog);
 
   // one triangle that covers the screen
+  // Two renderers can share one canvas (flower and flat modes), so each keeps
+  // its own vertex array and binds its program on every draw.
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
   const buf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -52,9 +62,12 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     center: u("uCenter"), span: u("uSpan"), density: u("uDensity"), dotSize: u("uDotSize"),
     sheen: u("uSheen"), sparkle: u("uSparkle"), veins: u("uVeins"), transl: u("uTransl"),
     ruffle: u("uRuffle"), grain: u("uGrain"), backdrop: u("uBackdrop"),
+    coverage: u("uCoverage"), fleckSize: u("uFleckSize"), flecks: u("uFlecks"), soft: u("uSoft"), yellow: u("uYellow"),
   };
 
   function draw(s: Uniforms) {
+    gl.useProgram(prog);
+    gl.bindVertexArray(vao);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(U.res, canvas.width, canvas.height);
     gl.uniform1f(U.time, s.time);
@@ -72,6 +85,12 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     gl.uniform1f(U.ruffle, s.ruffle);
     gl.uniform1f(U.grain, s.grain);
     gl.uniform1i(U.backdrop, s.backdrop);
+    // (a uniform this program doesn't use has a null location: a no-op)
+    gl.uniform1f(U.coverage, s.coverage);
+    gl.uniform1f(U.fleckSize, s.fleckSize);
+    gl.uniform1f(U.flecks, s.flecks);
+    gl.uniform1f(U.soft, s.soft);
+    gl.uniform1f(U.yellow, s.yellow);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   return { gl, draw };

@@ -1,9 +1,12 @@
 import { createRenderer, type Uniforms } from "./renderer.ts";
 import { STAGES, STAGE_BIT, THUMBS, createPipeline, type Stage } from "./pipeline.ts";
 import { mobileDock } from "./mobile.ts";
+import { SWATCH_FRAG } from "./swatch.glsl.ts";
 
 const canvas = document.getElementById("view") as HTMLCanvasElement;
 const main = createRenderer(canvas);
+// Flat mode: the flower's surface spread over the whole page (swatch.glsl.ts).
+const flat = createRenderer(canvas, SWATCH_FRAG);
 
 // The flower sits around (-0.15, -0.3) in shader units and is ~4 units wide.
 const params0 = new URLSearchParams(location.search);
@@ -41,6 +44,7 @@ if (params.has("clean")) {
 }
 
 function readPanel() {
+  document.documentElement.dataset.mode = isFlat() ? "flat" : "flower";
   for (const s of STAGES) stages[s] = stageBox(s).checked;
   for (const out of panel.querySelectorAll<HTMLOutputElement>("output[data-for]")) {
     out.textContent = num(out.dataset.for!).toFixed(2);
@@ -89,14 +93,23 @@ function resize() {
 addEventListener("resize", resize);
 resize();
 
+const isFlat = () => field("mode").value === "flat";
+
 function uniforms(time: number): Uniforms {
+  const flatMode = isFlat();
   return {
+    coverage: num("coverage"),
+    fleckSize: num("fleckSize"),
+    flecks: num("flecks"),
+    soft: num("soft"),
+    yellow: num("yellow"),
     time,
     light,
     stages: stageMask(),
-    view: num("view"),
-    center: CENTER,
-    span: span(),
+    view: flatMode ? (num("view") === 3 ? 3 : 0) : num("view"),
+    center: flatMode ? [0, 0] : CENTER,
+    // flat: about four pattern units fill the screen's height at scale 1
+    span: flatMode ? 4.0 / num("scale") : span(),
     density: num("density"),
     dotSize: num("dotSize"),
     sheen: num("sheen"),
@@ -187,7 +200,7 @@ function frame(now: number) {
     light = [light[0] + (target[0] - light[0]) * k, light[1] + (target[1] - light[1]) * k];
   }
 
-  main.draw(uniforms(t));
+  (isFlat() ? flat : main).draw(uniforms(t));
   refreshGraph();
   if (frozen === null) requestAnimationFrame(frame);
   else document.body.dataset.ready = "1";
