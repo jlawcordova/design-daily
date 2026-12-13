@@ -189,3 +189,10 @@ html, body { background: #2a352b; }
 .pipeline { width: 800px; max-width: calc(100vw - 28px); }
 .pn-canvas { height: 520px; width: 796px; }
 .pn-thumb { height: 48px; }
+
+/* Flat mode: the page is the texture; flower-only controls and the graph hide */
+.flower-only, .flat-only { display: grid; gap: 6px; }
+html[data-mode="flat"] .flower-only, html:not([data-mode="flat"]) .flat-only { display: none; }
+html[data-mode="flat"] .pipeline, html[data-mode="flat"] .pipeline-tab,
+html[data-mode="flat"] .dock [data-open="pipeline"] { display: none !important; }
+html[data-mode="flat"] #view { cursor: default; }
