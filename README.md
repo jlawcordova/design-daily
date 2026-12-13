@@ -21,10 +21,13 @@ bun run dev
 | --- | --- | --- |
 | 2026-12-09 | [Voxel Island](./2026-12-09-voxel-island) | Isometric ortho camera, low-res render + nearest upscale, toon lighting, depth/normal outlines, `onBeforeCompile` water shader |
 | 2026-12-09 | [Farm Tactics](./2026-12-09-farm-tactics) | 2:1 dimetric camera, object-id ink outlines, palette quantization, grid path-finding; `/jeepney` page: moving diorama with ease-out-back pop-in and alpha-hash dissolve, drag-to-seat combos, conductor fare loop |
+| 2026-12-10 | [Print Magazine](./2026-12-10-print-magazine) | CMYK separation + UCR, threshold-array AM/FM halftone, screen angles, multiply overprint, misregistration, SVG ink bleed + paper grain, editorial CSS grid, riso spot inks |
 
 [![Voxel Island](./2026-12-09-voxel-island/preview.png)](./2026-12-09-voxel-island)
 
 [![Farm Tactics](./2026-12-09-farm-tactics/preview.png)](./2026-12-09-farm-tactics)
+
+[![Print Magazine](./2026-12-10-print-magazine/preview.png)](./2026-12-10-print-magazine)
 
 ## How I approach a look
 
