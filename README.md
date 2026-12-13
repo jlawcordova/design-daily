@@ -3,6 +3,8 @@
 A daily practice log for creative coding on the web: shaders, WebGL /
 Three.js, 3D, CSS and whatever else looks fun.
 
+**Browse the entries live: <https://jlawcordova.github.io/design-daily/>**
+
 Each day gets its own folder, `YYYY-MM-DD-name/`, which is a standalone
 **Bun + TypeScript** project with a README that explains the concepts and
 techniques it uses.
@@ -95,4 +97,23 @@ palette/dither passes) can go in a `packages/kit` Bun workspace package:
 1. `mkdir YYYY-MM-DD-name && cd $_ && bun init`
 2. Build the thing, keep it runnable with `bun run dev`.
 3. Write a README covering the *why* of every technique, plus a `preview.png`.
-4. Add a row to the table above.
+4. Add a row to the table above. The site's index reads the title and
+   concepts from that row, and the description from the README's first
+   paragraph.
+
+## The site
+
+Every push to `main` runs [`.github/workflows/pages.yml`](./.github/workflows/pages.yml),
+which calls [`site/build.ts`](./site/build.ts): it finds every
+`YYYY-MM-DD-name/` folder, runs `bun run build` in each, serves it at
+`/design-daily/<folder>/`, and writes a searchable index page. Nothing to
+register: a merged day shows up on its own.
+
+Because each entry lives in a subfolder, link between an entry's pages
+relatively (`./character`, not `/character`). `bun build` already writes
+relative asset paths. To preview the site locally:
+
+```sh
+bun site/build.ts            # writes _site/
+bun site/build.ts --no-build # index page and previews only (fast)
+```
