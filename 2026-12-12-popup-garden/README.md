@@ -18,6 +18,11 @@ use the ‹ › buttons or press the arrow keys to turn a whole page. <kbd>P</kb
 toggles the pipeline graph, <kbd>H</kbd> the controls, and <kbd>Space</kbd>
 auto-flips. Drag the table to orbit.
 
+There are two books on the shelf (top right, or above the page buttons on a
+phone): **The Little Garden** and **Pip the Helper Robot**, a bedtime pop-up
+book for kids. See [Book two](#book-two-pip-the-helper-robot).
+`?book=robot` opens straight to it.
+
 ## Observe
 
 **Reference:** movable books by paper engineers like Robert Sabuda, Matthew
@@ -247,6 +252,71 @@ book. Ambient occlusion (three's `GTAOPass`) darkens creases and the spots
 where a piece meets the page, the contact shadows the key light misses.
 `NeutralToneMapping` keeps the paper colour honest.
 
+## Book two: Pip the Helper Robot
+
+![Pip the Helper Robot](./preview-robot.jpg)
+
+A second book on the same engine. Its story follows the lessons of a kids'
+first robotics textbook: what a robot is, that robots follow instructions
+and don't think on their own, helping someone who is sick, the brain and the
+wheels working as a team, and finally "draw a robot that helps people". The
+textbook's own pictures are not used. The robot, **Pip**, is an original
+character standing in for the kit in the book, so the art can be its own
+thing.
+
+Five spreads, each a little stage with a narrator card on the left page:
+
+| # | Spread | What pops up | Lesson |
+| --- | --- | --- | --- |
+| 1 | Hello, Pip! | Workshop wall, a workbench on a parallel fold, Pip, a sleeping cat | A robot is a machine people make to help with work |
+| 2 | Step, step, turn | Playroom wall of forward / turn / stop cards, a play-mat platform with a path, block towers, Pip | Robots follow instructions; they can't think on their own |
+| 3 | A glass for Lola | Living-room wall, an armchair (seat platform + back), Lola, Pip with a tray | Robots help people |
+| 4 | Brain and wheels | Chalkboard, a stand, Pip split into head and wheels, labels | Parts work as a team: controller + sensors, wheels |
+| 5 | Your turn | Cork board of kids' drawings, Pip waving, a crayon cup, an empty frame to draw in | Draw a robot that helps people |
+
+### Observe: what makes it cozy
+
+Same Observe exercise, but for picture books read at bedtime rather than for
+paper engineering.
+
+| # | What I noticed | Why it looks good | Recreated by |
+| --- | --- | --- | --- |
+| 1 | **No sharp corners.** Robot, furniture, cards, the floor itself are rounded rectangles and discs. | Round shapes read as soft and safe; corners read as machines. A friendly robot needs to be the least machine-like thing on the page. | `rr()` in `robot.ts`, `roundRect()` in `card.ts` for card outlines |
+| 2 | Pop-up stickers have a **white border that hugs the art**, not a rectangle. | The border reads as hand-cut with scissors, and it gives every piece a bright outline against a busy page. | [contourCut](#contour-cut-the-sticker-border) |
+| 3 | **Warm, low-saturation palette**: peach, coral, mustard, sage, dusk blue, with one glowing colour (Pip's screen). | Muted warm colours feel like lamplight; the one cool glow becomes the focus of every spread. | palette `C` in `robot.ts` |
+| 4 | **Crayon tooth**: colour skips where the paper is rough. | The texture says "made by hand", which matters for a book that ends with the kid drawing their own robot. | `tooth()` in `art.ts`, plus higher fibre tone/relief for this book |
+| 5 | **Every spread is a room**: a curved back wall, a floor, a rug. | A stage with a back and a floor feels like a place you could step into, which is the whole charm of a pop-up. | `wallPiece()` (V-fold with an arched top), `floorPage()` |
+| 6 | Text is **a voice, not a caption**: "Once upon a time…", short lines, a narrator talking to a child. | A bedtime book is read aloud; the rhythm matters more than the facts. | `storyText()` narrator cards |
+| 7 | Characters **lean in and look at each other** (Pip toward Lola, toward the cat). | Glances tell the story without words. | `look` option in `drawPip()` |
+
+### Contour cut: the sticker border
+
+`contourCut(box, draw)` in `art.ts` paints the piece's art into a small
+offscreen canvas, reads its alpha, and for every column finds the highest
+painted pixel: the art's **skyline**. It then grows that skyline by a disc of
+radius `margin` (so the border is even all round, including on slopes),
+trims empty columns, and returns an outline that closes along v = 0, with an
+extra vertex at u = 0 so the V-fold crease clips cleanly. That outline goes
+through the same `cardGeometry()` as every garden piece, so the border gets
+the thick pale core edge for free. The cut only follows the top: the bottom
+edge stays straight because it's glued to the page.
+
+### One engine, two books
+
+The garden's content moved behind a `BookContent` type (`content.ts`): spreads,
+a cover painter, cloth colour, optional board colours and grain settings.
+`createBook(content)` builds a whole independent book (leaves, rigs,
+textures) from one. Both books live in the scene; the shelf slides the
+current one off to the side (`state.shift`, a 1.1 s smoothstep) and the next
+one in, and remembers which spread each was open at. The page turner, drag,
+pipeline graph and controls all point at whichever book is active.
+
+Giving the robot book thicker, cloth-covered boards exposed a bug: a strip
+of another spread's art showed along the spine. The thicker covers were
+centred on the page plane and poked through the first and last leaves near
+the fan. The fix offsets each cover outward by half the difference between
+board and page thickness.
+
 ## Controls
 
 | Control | What it does |
@@ -259,7 +329,7 @@ where a piece meets the page, the contact shadows the key light misses.
 | AO radius | How far the creases darken. |
 | Stages | Mute one stage at a time (also by clicking nodes). |
 
-URL parameters, handy for screenshots: `?spread=3&turn=0.3` parks a leaf
+URL parameters, handy for screenshots: `?book=robot`, `?spread=3&turn=0.3` parks a leaf
 mid-turn, `mute=print,grain`, `ui=0`, `pipeline=0`, `cam=x,y,z&target=x,y,z`.
 
 ## File tour
@@ -268,9 +338,11 @@ mid-turn, `mute=print,grain`, `ui=0`, `pipeline=0`, `cam=x,y,z&target=x,y,z`.
 | --- | --- |
 | `src/folds.ts` | The mechanisms: V-fold solver, parallel fold, bases. |
 | `src/card.ts` | Outline → clipped, triangulated, thick card mesh. Outline helpers. |
-| `src/garden.ts` | The book's content: spreads, pieces, their mounts and paintings. |
+| `src/content.ts` | `BookContent` and spread/piece types shared by both books. |
+| `src/garden.ts` | Book one: spreads, pieces, their mounts and paintings. |
+| `src/robot.ts` | Book two: Pip, Lola, rooms, story text, cover. |
 | `src/book.ts` | Leaves, page faces, pop-up rigs, the per-frame update. |
 | `src/paper.ts` | Fibre texture and the paper material patch. |
-| `src/art.ts` | The gouache kit. |
+| `src/art.ts` | The gouache kit, plus `contourCut` and crayon `tooth`. |
 | `src/pipeline.ts` | Node-graph panel (adapted from Days 2–3). |
-| `src/main.ts` | Renderer, light, post, page turning, input, panel. |
+| `src/main.ts` | Renderer, light, post, page turning, input, panel, shelf. |

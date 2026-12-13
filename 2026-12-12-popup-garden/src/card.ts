@@ -167,3 +167,20 @@ export const spike = (u: number, c: number, w: number) => {
   const x = Math.abs(u - c) / w;
   return x >= 1 ? 0 : (1 - x) ** 1.6;
 };
+
+/** Rounded rectangle outline (counter-clockwise). */
+export function roundRect(u0: number, v0: number, u1: number, v1: number, r: number, n = 8): V2[] {
+  r = Math.min(r, (u1 - u0) / 2, (v1 - v0) / 2);
+  const pts: V2[] = [];
+  const corner = (cu: number, cv: number, a0: number) => {
+    for (let i = 0; i <= n; i++) {
+      const a = a0 + (i / n) * (Math.PI / 2);
+      pts.push([cu + Math.cos(a) * r, cv + Math.sin(a) * r]);
+    }
+  };
+  corner(u1 - r, v0 + r, -Math.PI / 2);
+  corner(u1 - r, v1 - r, 0);
+  corner(u0 + r, v1 - r, Math.PI / 2);
+  corner(u0 + r, v0 + r, Math.PI);
+  return pts;
+}

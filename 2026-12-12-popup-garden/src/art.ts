@@ -178,3 +178,78 @@ export function canvasTexture(c: HTMLCanvasElement) {
   tex.anisotropy = 8;
   return tex;
 }
+
+/**
+ * Contour cut: the die follows the drawing with a margin, like the white
+ * border round a sticker. Paint the art into a scratch canvas, find the
+ * highest inked pixel in every column, grow that skyline by the margin
+ * (a disc, so corners round off), and return it as an outline over v = 0.
+ * Pop-up pieces are cut like this all the time: the border hides a die
+ * that's a hair off, and it reads as "cut out".
+ */
+export function contourCut(box: [number, number, number], draw: (p: Painter) => void, margin = 0.018, pxPerUnit = 500): V2[] {
+  const [u0, u1, vTop] = box;
+  const w = u1 - u0;
+  const c = document.createElement("canvas");
+  c.width = Math.round(w * pxPerUnit);
+  c.height = Math.round(vTop * pxPerUnit);
+  const ctx = c.getContext("2d", { willReadFrequently: true })!;
+  ctx.setTransform(pxPerUnit, 0, 0, -pxPerUnit, -u0 * pxPerUnit, vTop * pxPerUnit);
+  draw(new Painter(ctx, pxPerUnit, 99));
+  const data = ctx.getImageData(0, 0, c.width, c.height).data;
+  const sky = new Float32Array(c.width);
+  for (let x = 0; x < c.width; x++) {
+    let y = 0;
+    while (y < c.height && data[(y * c.width + x) * 4 + 3]! < 40) y++;
+    sky[x] = y < c.height ? vTop - y / pxPerUnit : -1;
+  }
+  const r = Math.round(margin * pxPerUnit);
+  const grown = new Float32Array(c.width).fill(0);
+  for (let x = 0; x < c.width; x++) {
+    let m = 0;
+    for (let dx = -r; dx <= r; dx++) {
+      const s = sky[x + dx];
+      if (s === undefined || s < 0) continue;
+      m = Math.max(m, s + Math.sqrt(r * r - dx * dx) / pxPerUnit);
+    }
+    grown[x] = m;
+  }
+  const f = (u: number) => grown[Math.min(c.width - 1, Math.max(0, Math.round((u - u0) * pxPerUnit)))]!;
+  // Trim empty columns at the ends so the piece is only as wide as the art.
+  let a = 0, b = c.width - 1;
+  while (a < b && grown[a]! <= 0) a++;
+  while (b > a && grown[b]! <= 0) b--;
+  const ua = u0 + a / pxPerUnit, ub = u0 + b / pxPerUnit;
+  const n = Math.max(40, Math.round((ub - ua) * 220));
+  const top: V2[] = [];
+  for (let i = 0; i <= n; i++) {
+    const u = ua + ((ub - ua) * i) / n;
+    top.push([u, Math.max(0.006, f(u))]);
+  }
+  if (ua < 0 && ub > 0) {
+    const i = top.findIndex(([u]) => u > 0);
+    top.splice(i, 0, [0, Math.max(0.006, f(0))]);
+  }
+  return [[ua, 0], [ub, 0], ...top.reverse()];
+}
+
+/** Paper tooth over finished art: crayon skips (light flecks) and grit. */
+export function tooth(p: Painter, box: [number, number, number, number], density = 1) {
+  const { ctx } = p;
+  const area = (box[2] - box[0]) * (box[3] - box[1]);
+  const n = Math.round(area * 9000 * density);
+  ctx.lineCap = "round";
+  for (let i = 0; i < n; i++) {
+    const u = p.r(box[0], box[2]), v = p.r(box[1], box[3]);
+    const a = -0.5 + p.r(-0.3, 0.3);
+    const l = p.r(0.002, 0.007);
+    ctx.globalAlpha = p.r(0.08, 0.22);
+    ctx.strokeStyle = p.rand() < 0.75 ? "#fffaf0" : "#3b2a1e";
+    ctx.lineWidth = p.r(0.0008, 0.0018);
+    ctx.beginPath();
+    ctx.moveTo(u, v);
+    ctx.lineTo(u + Math.cos(a) * l, v + Math.sin(a) * l);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}

@@ -5,8 +5,10 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
-import { CARD_T, LEAVES, createBook } from "./book.ts";
-import { PAGE_W, SPREADS } from "./garden.ts";
+import { CARD_T, createBook, type Book } from "./book.ts";
+import { PAGE_W } from "./content.ts";
+import { GARDEN } from "./garden.ts";
+import { ROBOT } from "./robot.ts";
 import { solveVFold } from "./folds.ts";
 import { fibreCanvas, paperMaterial, paperUniforms } from "./paper.ts";
 import { STAGES, createPipeline, type Stage } from "./pipeline.ts";
@@ -38,8 +40,11 @@ camera.position.set(0, 2.75, 2.55);
 // ---------------------------------------------------------------------------
 // Book, table, light
 // ---------------------------------------------------------------------------
-const book = createBook();
-scene.add(book.root);
+// Two books on one table. Only the active one is interactive; switching
+// slides one off and the other on (see "Shelf" below).
+const books: Record<string, Book> = { garden: createBook(GARDEN), robot: createBook(ROBOT) };
+for (const b of Object.values(books)) scene.add(b.root);
+let book = books.garden!;
 
 const table = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), paperMaterial({ color: "#d6c7ab", roughness: 1 }));
 table.rotation.x = -Math.PI / 2;
@@ -100,9 +105,9 @@ controls.maxPolarAngle = 1.35;
 // Every leaf has a turn fraction t (0 = lying on the right, 1 = on the left).
 // Turning tweens it; dragging writes it directly.
 type Tween = { from: number; to: number; start: number; dur: number };
-const tweens: (Tween | null)[] = book.leaves.map(() => null);
+let tweens: (Tween | null)[] = book.leaves.map(() => null);
 let now = 0;
-let spread = 0; // number of leaves turned: 0 = closed (front), LEAVES = closed (back)
+let spread = 0; // number of leaves turned: 0 = closed (front), leaves.length = closed (back)
 let drag: { leaf: number; x0: number; t0: number; moved: boolean; px: number } | null = null;
 let driver = "tween";
 
@@ -111,7 +116,7 @@ function turnTime() {
 }
 
 function goTo(s: number) {
-  s = THREE.MathUtils.clamp(s, 0, LEAVES);
+  s = THREE.MathUtils.clamp(s, 0, book.leaves.length);
   const changing = book.leaves.map((l, i) => (i < s ? 1 : 0) !== (tweens[i]?.to ?? Math.round(l.t)));
   let delay = 0;
   const order = s > spread ? [...book.leaves.keys()] : [...book.leaves.keys()].reverse();
@@ -141,11 +146,11 @@ function stepTweens() {
 // Pointer: grab a page to turn it, anywhere else orbits.
 const ray = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
-const leafMeshes = book.leaves.map((l) => l.group);
 function pageHit(e: PointerEvent) {
+  if (sliding) return null;
   ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  return ray.intersectObjects(leafMeshes, true)[0] ?? null;
+  return ray.intersectObjects(book.leaves.map((l) => l.group), true)[0] ?? null;
 }
 function halfWidthPx() {
   const a = new THREE.Vector3(book.root.position.x, 0, 0).project(camera);
@@ -158,7 +163,7 @@ renderer.domElement.addEventListener("pointerdown", (e) => {
   if (!hit) return;
   const right = hit.point.x > book.root.position.x;
   const leaf = right ? spread : spread - 1;
-  if (leaf < 0 || leaf >= LEAVES) return;
+  if (leaf < 0 || leaf >= book.leaves.length) return;
   controls.enabled = false;
   tweens[leaf] = null;
   drag = { leaf, x0: e.clientX, t0: book.leaves[leaf]!.t, moved: false, px: halfWidthPx() };
@@ -186,8 +191,11 @@ renderer.domElement.addEventListener("pointercancel", release);
 
 // Turner bar
 const dots = document.getElementById("dots")!;
-const labels = ["Cover", ...SPREADS.map((s) => s.title), "Back"];
-dots.innerHTML = labels.map((l, i) => `<i data-s="${i}" title="${l}"></i>`).join("");
+function buildDots() {
+  const labels = ["Cover", ...book.content.spreads.map((s) => s.title), "Back"];
+  dots.innerHTML = labels.map((l, i) => `<i data-s="${i}" title="${l}"></i>`).join("");
+  updateDots();
+}
 dots.addEventListener("click", (e) => {
   const s = (e.target as HTMLElement).dataset.s;
   if (s) goTo(Number(s));
@@ -197,6 +205,69 @@ function updateDots() {
 }
 document.getElementById("prev")!.addEventListener("click", () => goTo(spread - 1));
 document.getElementById("next")!.addEventListener("click", () => goTo(spread + 1));
+
+// ---------------------------------------------------------------------------
+// Shelf: switch books
+// ---------------------------------------------------------------------------
+// Each book keeps its own place (which spread is open) while it's away.
+const places: Record<string, { spread: number; tweens: (Tween | null)[] }> = {};
+const shelf = document.getElementById("shelf")!;
+shelf.innerHTML = Object.entries(books)
+  .map(([id, b]) => `<button type="button" data-book="${id}">${b.content.title}</button>`)
+  .join("");
+let sliding: { out: Book; in: Book; k: number } | null = null;
+const SLIDE = 3.4; // how far a book travels off the table
+function switchBook(id: string, instant = false) {
+  const next = books[id];
+  if (!next || next === book || sliding) return;
+  places[book.content.id] = { spread, tweens };
+  const out = book;
+  book = next;
+  const saved = places[id];
+  spread = saved?.spread ?? 0;
+  tweens = saved?.tweens ?? book.leaves.map(() => null);
+  drag = null;
+  controls.enabled = true;
+  book.root.visible = true;
+  // Each book asks for its own paper: the robot book is toothier.
+  if (book.content.grain) {
+    field("tone").value = String(book.content.grain.tone);
+    field("relief").value = String(book.content.grain.relief);
+    readPanel();
+  }
+  if (instant) {
+    out.root.visible = false;
+    out.state.shift = 0;
+    book.state.shift = 0;
+  } else {
+    sliding = { out, in: book, k: 0 };
+    book.state.shift = -SLIDE;
+  }
+  buildDots();
+  markShelf();
+  lastArt = -1;
+}
+function stepSlide(dt: number) {
+  if (!sliding) return;
+  sliding.k = Math.min(1, sliding.k + dt / 1.1);
+  const e = sliding.k * sliding.k * (3 - 2 * sliding.k);
+  sliding.out.state.shift = SLIDE * e;
+  sliding.in.state.shift = -SLIDE * (1 - e);
+  if (sliding.k >= 1) {
+    sliding.out.root.visible = false;
+    sliding.out.state.shift = 0;
+    sliding = null;
+  }
+}
+function markShelf() {
+  shelf.querySelectorAll<HTMLButtonElement>("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.book === book.content.id)));
+}
+shelf.addEventListener("click", (e) => {
+  const id = (e.target as HTMLElement).closest<HTMLButtonElement>("button")?.dataset.book;
+  if (id) switchBook(id);
+});
+books.robot!.root.visible = false;
+markShelf();
 
 // ---------------------------------------------------------------------------
 // Controls panel
@@ -252,10 +323,13 @@ const pipeline = createPipeline(pipelineEl, (stage) => {
   readPanel();
 });
 
-let tris = 0, halves = 0;
-for (const r of book.rigs) for (const p of r.parts) {
-  halves++;
-  tris += p.mesh.geometry.attributes.position!.count / 3;
+function counts() {
+  let tris = 0, halves = 0;
+  for (const r of book.rigs) for (const p of r.parts) {
+    halves++;
+    tris += p.mesh.geometry.attributes.position!.count / 3;
+  }
+  return { tris, halves };
 }
 
 /** The spread most in view: the one with the widest opening angle. */
@@ -269,7 +343,8 @@ function refreshGraph() {
   if (pipelineEl.hidden) return;
   const k = focus();
   const phi = book.state.phis[k]!;
-  const def = SPREADS[k]!;
+  const def = book.content.spreads[k]!;
+  const { tris, halves } = counts();
   const hero = def.pieces.find((p) => p.hero) ?? def.pieces.find((p) => p.mount.kind === "vfold")!;
   const v = hero.mount.kind === "vfold" ? hero.mount.v : null;
   const moving = book.leaves.findIndex((l) => l.t > 0.001 && l.t < 0.999);
@@ -356,12 +431,14 @@ if (params.get("panel") === "0") panel.hidden = true;
 if (params.get("ui") === "0") {
   panel.hidden = true;
   document.querySelector<HTMLElement>(".turner")!.hidden = true;
+  shelf.hidden = true;
   document.querySelector<HTMLElement>(".credit")!.hidden = true;
 }
+if (params.get("book") === "robot") switchBook("robot", true);
 const start = Number(params.get("spread") ?? 1);
 spread = start;
 book.leaves.forEach((l, i) => (l.t = i < start ? 1 : 0));
-if (params.has("turn") && start < LEAVES) book.leaves[start]!.t = Number(params.get("turn"));
+if (params.has("turn") && start < book.leaves.length) book.leaves[start]!.t = Number(params.get("turn"));
 if (params.has("cam")) {
   const [x, y, z] = params.get("cam")!.split(",").map(Number);
   camera.position.set(x!, y!, z!);
@@ -371,7 +448,7 @@ if (params.has("target")) {
   controls.target.set(x!, y!, z!);
 }
 auto = field("auto").checked;
-updateDots();
+buildDots();
 readPanel();
 resize();
 togglePipeline(params.get("pipeline") !== "0" && params.get("ui") !== "0");
@@ -387,12 +464,13 @@ renderer.setAnimationLoop((time) => {
   const dt = Math.min(timer.getDelta(), 0.1);
   now += dt;
   if (auto && !drag && now > autoNext && tweens.every((t) => !t)) {
-    if (spread + autoDir > LEAVES - 1 || spread + autoDir < 1) autoDir = -autoDir;
+    if (spread + autoDir > book.leaves.length - 1 || spread + autoDir < 1) autoDir = -autoDir;
     goTo(spread + autoDir);
     autoNext = now + turnTime() + 2.2;
   }
   stepTweens();
-  book.update();
+  stepSlide(dt);
+  for (const b of Object.values(books)) if (b.root.visible) b.update();
   controls.update(dt);
   vignette.uniforms.uTime!.value = now;
   composer.render(dt);

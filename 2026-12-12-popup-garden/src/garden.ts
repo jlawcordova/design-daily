@@ -2,36 +2,11 @@
 // harvest. Each spread is a page painting plus a list of die-cut pieces,
 // and each piece says which mechanism carries it (see folds.ts).
 
-import { bump, circle, rect, silhouette, spike, type Rings, type V2 } from "./card.ts";
+import { bump, circle, rect, silhouette, spike, type V2 } from "./card.ts";
 import { Painter, tone } from "./art.ts";
-import type { ParallelFold, VFold } from "./folds.ts";
+import { PAGE_H, PAGE_W, type Bed, type BookContent, type PieceDef, type SpreadDef } from "./content.ts";
 
-export const PAGE_W = 1.05; // spine → fore-edge
-export const PAGE_H = 1.5; // along the spine
 const deg = Math.PI / 180;
-
-export type Bed = ParallelFold & { z0: number; z1: number };
-
-export type Mount =
-  | { kind: "vfold"; v: VFold; z: number; onBed?: boolean }
-  | { kind: "bedTop" }
-  | { kind: "bedWall"; side: 1 | -1 };
-
-export type PieceDef = {
-  name: string;
-  rings: Rings;
-  art: (p: Painter) => void;
-  back?: string; // plain colour on the back; omit to show the art on both sides
-  hero?: boolean; // the V-fold the pipeline graph reports on
-  mount: Mount;
-};
-
-export type SpreadDef = {
-  title: string;
-  bed?: Bed;
-  pieces: PieceDef[];
-  page: (p: Painter) => void; // draws both pages, x ∈ [-W, W], v = -z
-};
 
 // ---------------------------------------------------------------------------
 // Palette
@@ -467,7 +442,7 @@ function trellis(): PieceDef {
   };
 }
 
-export const SPREADS: SpreadDef[] = [
+const SPREADS: SpreadDef[] = [
   {
     title: "The plot",
     bed: bed1,
@@ -604,7 +579,7 @@ export const SPREADS: SpreadDef[] = [
 // ---------------------------------------------------------------------------
 
 /** Book cloth over board: a fine woven texture, title blocked in. */
-export function coverArt(p: Painter, w: number, h: number, front: boolean) {
+function coverArt(p: Painter, w: number, h: number, front: boolean) {
   const { ctx } = p;
   const cloth = "#4f6b3a";
   ctx.fillStyle = cloth;
@@ -654,3 +629,11 @@ export function coverArt(p: Painter, w: number, h: number, front: boolean) {
   ctx.restore();
   p.gouache(p.path(circle(0.24 + 0.02, 0.42, 0.025)), C.sun, { strokes: 10, rim: 0.004 });
 }
+
+export const GARDEN: BookContent = {
+  id: "garden",
+  title: "The Little Garden",
+  spreads: SPREADS,
+  cover: coverArt,
+  cloth: "#4a6436",
+};
