@@ -5,10 +5,9 @@ import * as THREE from "three";
 import { cardGeometry } from "./card.ts";
 import { Painter, canvasTexture, pieceTexture } from "./art.ts";
 import { parallelBases, vfoldBases, type Basis } from "./folds.ts";
-import { PAGE_H, PAGE_W, SPREADS, coverArt, type PieceDef, type SpreadDef } from "./garden.ts";
+import { PAGE_H, PAGE_W, type BookContent, type PieceDef, type SpreadDef } from "./content.ts";
 import { boardEdgeMaterial, edgeMaterial, paperMaterial } from "./paper.ts";
 
-export const LEAVES = SPREADS.length + 1; // front cover, inner leaves, back cover
 const PAGE_T = 0.014; // laminated board page
 const COVER_T = 0.024;
 const COVER_PAD = 0.035;
@@ -23,24 +22,24 @@ const cardEdge = edgeMaterial();
 // Page canvases
 // ---------------------------------------------------------------------------
 const PX = 720;
-function spreadCanvas(def: SpreadDef) {
+function spreadCanvas(def: SpreadDef, index: number) {
   const c = document.createElement("canvas");
   c.width = Math.round(2 * PAGE_W * PX);
   c.height = Math.round(PAGE_H * PX);
   const ctx = c.getContext("2d")!;
   // Drawing space: x ∈ [-W, W] left → right, v = -z (v up = far edge).
   ctx.setTransform(PX, 0, 0, -PX, PAGE_W * PX, (PAGE_H / 2) * PX);
-  def.page(new Painter(ctx, PX, SPREADS.indexOf(def) + 11));
+  def.page(new Painter(ctx, PX, index + 11));
   return c;
 }
 
-function coverCanvas(w: number, h: number, front: boolean) {
+function coverCanvas(content: BookContent, w: number, h: number, front: boolean) {
   const c = document.createElement("canvas");
   c.width = Math.round(w * 700);
   c.height = Math.round(h * 700);
   const ctx = c.getContext("2d")!;
   ctx.setTransform(700, 0, 0, -700, 0, (h / 2) * 700);
-  coverArt(new Painter(ctx, 700, front ? 3 : 4), w, h, front);
+  content.cover(new Painter(ctx, 700, front ? 3 : 4), w, h, front);
   return c;
 }
 
@@ -63,27 +62,33 @@ function faceMesh(w: number, h: number, y: number, uOf: (x: number) => number, t
 // ---------------------------------------------------------------------------
 export type Leaf = { group: THREE.Group; t: number; T: number; w: number };
 
-function buildLeaves(spreadTex: THREE.Texture[]) {
+function buildLeaves(content: BookContent, spreadTex: THREE.Texture[]) {
+  const LEAVES = content.spreads.length + 1; // front cover, inner leaves, back cover
   const leaves: Leaf[] = [];
-  const pageEdge = boardEdgeMaterial();
-  const clothEdge = paperMaterial({ color: "#4a6436", roughness: 1 });
+  const pageEdge = boardEdgeMaterial(content.board?.core, content.board?.skin);
+  const clothEdge = paperMaterial({ color: content.cloth, roughness: 1 });
   for (let i = 0; i < LEAVES; i++) {
     const cover = i === 0 || i === LEAVES - 1;
     const T = cover ? COVER_T : PAGE_T;
     const w = cover ? PAGE_W + COVER_PAD : PAGE_W;
     const h = cover ? PAGE_H + COVER_PAD * 2 : PAGE_H;
     const group = new THREE.Group();
+    // Covers are thicker than pages. Shift each cover so its *inside* face
+    // sits where a page face would: otherwise, near the spine (where the
+    // fanned leaves are only a hair apart) the thicker board pokes up
+    // through the open spread as a strip along the gutter.
+    const off = cover ? ((i === 0 ? 1 : -1) * (T - PAGE_T)) / 2 : 0;
     const board = new THREE.Mesh(new THREE.BoxGeometry(w, T, h), cover ? clothEdge : pageEdge);
-    board.position.x = w / 2;
+    board.position.set(w / 2, off, 0);
     board.castShadow = board.receiveShadow = true;
     group.add(board);
 
     // Front face: right page of spread i (or the front cover).
-    const frontTex = i === 0 ? canvasTexture(coverCanvas(w, h, true)) : spreadTex[i - 1]!;
-    group.add(faceMesh(w, h, T / 2 + 0.0004, i === 0 ? (x) => x / w : (x) => 0.5 + (0.5 * x) / w, frontTex));
+    const frontTex = i === 0 ? canvasTexture(coverCanvas(content, w, h, true)) : spreadTex[i - 1]!;
+    group.add(faceMesh(w, h, off + T / 2 + 0.0004, i === 0 ? (x) => x / w : (x) => 0.5 + (0.5 * x) / w, frontTex));
     // Back face: left page of spread i + 1 (or the back cover).
-    const backTex = i === LEAVES - 1 ? canvasTexture(coverCanvas(w, h, false)) : spreadTex[i]!;
-    group.add(faceMesh(w, h, -T / 2 - 0.0004, i === LEAVES - 1 ? (x) => 1 - x / w : (x) => 0.5 - (0.5 * x) / w, backTex));
+    const backTex = i === LEAVES - 1 ? canvasTexture(coverCanvas(content, w, h, false)) : spreadTex[i]!;
+    group.add(faceMesh(w, h, off - T / 2 - 0.0004, i === LEAVES - 1 ? (x) => 1 - x / w : (x) => 0.5 - (0.5 * x) / w, backTex));
 
     group.traverse((o) => (o.userData.leaf = i));
     leaves.push({ group, t: 0, T, w });
@@ -153,11 +158,13 @@ export type Rig = ReturnType<typeof buildRig>;
 // ---------------------------------------------------------------------------
 // The book
 // ---------------------------------------------------------------------------
-export function createBook() {
+export function createBook(content: BookContent) {
+  const SPREADS = content.spreads;
   const root = new THREE.Group();
   const spreadCanvases = SPREADS.map(spreadCanvas);
   const spreadTex = spreadCanvases.map(canvasTexture);
-  const leaves = buildLeaves(spreadTex);
+  const leaves = buildLeaves(content, spreadTex);
+  const LEAVES = leaves.length;
   for (const l of leaves) root.add(l.group);
   const rigs = SPREADS.map(buildRig);
   for (const r of rigs) root.add(r.group);
@@ -166,13 +173,14 @@ export function createBook() {
   const angleOf = (i: number, t: number) =>
     THREE.MathUtils.lerp(FAN * (LEAVES - 1 - i), Math.PI - FAN * i, ease(t));
 
-  const state = { kinematics: true, cardScale: 1, phis: SPREADS.map(() => 0) };
+  // shift: extra x offset, used to slide books on and off the table.
+  const state = { kinematics: true, cardScale: 1, phis: SPREADS.map(() => 0), shift: 0 };
 
   function update() {
     const theta = leaves.map((l, i) => angleOf(i, l.t));
     leaves.forEach((l, i) => (l.group.rotation.z = theta[i]!));
     // Centre whatever is showing: the closed book sits on one side of the spine.
-    root.position.x = (PAGE_W / 2) * (-(1 - ease(leaves[0]!.t)) + ease(leaves[LEAVES - 1]!.t));
+    root.position.x = state.shift + (PAGE_W / 2) * (-(1 - ease(leaves[0]!.t)) + ease(leaves[LEAVES - 1]!.t));
 
     rigs.forEach((rig, k) => {
       const left = theta[k]!; // leaf k's back face is this spread's left page
@@ -193,7 +201,7 @@ export function createBook() {
     });
   }
 
-  return { root, leaves, rigs, state, update, spreadCanvases, angleOf };
+  return { content, root, leaves, rigs, state, update, spreadCanvases, angleOf };
 }
 
 export type Book = ReturnType<typeof createBook>;
