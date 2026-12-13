@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jeepney Conductor · design-daily 2026-12-09</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+    <p class="hint">at a stop, <b>drag a group</b> onto free seats · same colour in a row = combo<br />click to move Kakay · reach whoever says <b>Para po!</b> · bring the fare to the driver</p>
+    <p class="score" id="score"></p>
+    <div id="bubbles"></div>
+    <div id="chip"></div>
+    <div class="caption">
+      <span>jeepney conductor · <a href="./">← farm</a></span>
+      <span id="stages"></span>
+    </div>
+    <script type="module" src="./src/jeepney/main.ts"></script>
+  </body>
+</html>
