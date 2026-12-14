@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Burger · design-daily 2026-12-14</title>
+    <link rel="stylesheet" href="./src/style.css" />
+    <link rel="stylesheet" href="./src/mobile.css" />
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <p class="credit">Design Daily · 2026-12-14 · <b>Burger</b> · drag to orbit</p>
+
+    <aside class="pipeline" id="pipeline" aria-label="Burger pipeline" hidden></aside>
+    <button class="pipeline-tab" id="pipeline-tab" type="button">Pipeline <kbd>P</kbd></button>
+
+    <form class="panel" id="panel" onsubmit="return false">
+      <p class="panel__title">Burger <kbd>H</kbd> hides · <kbd>Space</kbd> spins</p>
+      <label class="range">Bake <output data-for="brown"></output>
+        <input type="range" name="brown" min="0" max="1.4" step="0.01" value="1" /></label>
+      <label class="range">Bump <output data-for="bump"></output>
+        <input type="range" name="bump" min="0" max="2.5" step="0.05" value="1" /></label>
+      <label class="range">Subsurface <output data-for="sss"></output>
+        <input type="range" name="sss" min="0" max="2.5" step="0.05" value="1" /></label>
+      <label class="range">Studio fill <output data-for="env"></output>
+        <input type="range" name="env" min="0" max="2" step="0.05" value="0.75" /></label>
+      <label class="range">Key light <output data-for="light" data-unit="deg"></output>
+        <input type="range" name="light" min="0" max="360" step="1" value="131" /></label>
+      <label class="range">Explode <output data-for="explode"></output>
+        <input type="range" name="explode" min="0" max="1" step="0.01" value="0" /></label>
+      <label class="color">Dressing <input type="color" name="sauce" value="#e5844f" /></label>
+      <label class="check"><input type="checkbox" name="autorotate" checked /> Auto-rotate</label>
+      <fieldset class="stages">
+        <legend>Stages (or click nodes)</legend>
+        <label><input type="checkbox" name="stage" value="maillard" checked /> Crust</label>
+        <label><input type="checkbox" name="stage" value="crumb" checked /> Crumb</label>
+        <label><input type="checkbox" name="stage" value="meat" checked /> Meat</label>
+        <label><input type="checkbox" name="stage" value="bump" checked /> Bump</label>
+        <label><input type="checkbox" name="stage" value="gloss" checked /> Gloss</label>
+        <label><input type="checkbox" name="stage" value="sss" checked /> Subsurface</label>
+        <label><input type="checkbox" name="stage" value="gapAO" checked /> Seams</label>
+        <label><input type="checkbox" name="stage" value="shadow" checked /> Shadow</label>
+      </fieldset>
+    </form>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
