@@ -196,3 +196,21 @@ html[data-mode="flat"] .flower-only, html:not([data-mode="flat"]) .flat-only { d
 html[data-mode="flat"] .pipeline, html[data-mode="flat"] .pipeline-tab,
 html[data-mode="flat"] .dock [data-open="pipeline"] { display: none !important; }
 html[data-mode="flat"] #view { cursor: default; }
+
+/* Mode switch, top centre, on every screen size */
+.modes {
+  position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  z-index: 55; display: flex; padding: 3px; gap: 2px; border-radius: 999px;
+  background: rgb(20 20 20 / 0.78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.modes button {
+  border: 0; border-radius: 999px; padding: 6px 14px; min-height: 30px;
+  background: transparent; color: #ddd; font: 500 13px system-ui, sans-serif; cursor: pointer;
+}
+.modes button[aria-pressed="true"] { background: #f2f2f2; color: #111; }
+html[data-mode="flat"] .credit { display: none; }
+.modes[hidden] { display: none; }
+@media (max-width: 760px), (max-height: 500px) {
+  .modes { top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); }
+  html[data-sheet-open] .modes { display: none; }
+}

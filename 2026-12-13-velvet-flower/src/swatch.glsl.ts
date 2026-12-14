@@ -22,6 +22,8 @@ uniform float uSoft;      // edge softness
 uniform float uYellow;    // how much throat yellow
 uniform float uGrain;
 uniform vec2  uCenter;
+uniform int   uMirror;    // 1: mirror left/right about the page's centre, like a folded ink blot
+uniform float uBlot;      // 0: pattern fills the page, 1: one blot on white paper
 
 // ---- palette (median-cut clusters measured on the photo)
 const vec3 WHITE    = vec3(0.949, 0.941, 0.922);  // #f2f0eb
@@ -79,13 +81,25 @@ float voronoi(vec2 p) {
 
 // How much the violet "wants" to be at a point: very large, slow blotches.
 float vField(vec2 p) {
-  return fbm(p * 0.36 + 11.0) - 0.08 + (uCoverage - 1.0) * 0.16;
+  float f = fbm(p * 0.36 + 11.0) - 0.08 + (uCoverage - 1.0) * 0.16;
+  // ink-blot envelope: dense toward the middle, fading to bare paper at the
+  // edges, with a noisy rim so it splits into lobes and stray spatters
+  vec2 half_ = 0.5 * uSpan * vec2(uRes.x / uRes.y, 1.0);
+  vec2 pe = p - vec2(0.0, uTime * 0.01);    // the blot stays put while the texture drifts
+  float r = length(pe / (half_ * vec2(0.92, 0.94))) + 0.35 * (fbm(p * 0.9 + 21.0) - 0.5);
+  // ink pools along the fold, so the middle runs densest
+  float fold = 1.0 - smoothstep(0.0, 0.55, abs(pe.x) / half_.x);
+  f += uBlot * (0.16 * (1.0 - smoothstep(0.1, 0.75, r)) + 0.08 * fold - 0.40 * smoothstep(0.66, 1.1, r));
+  return f;
 }
 
 void main() {
   vec2 frag = gl_FragCoord.xy;
   float px = uSpan / uRes.y;
   vec2 p = (frag - 0.5 * uRes) * px + uCenter;
+  // fold the page: the right half is the left half seen in a mirror, so every
+  // mark has its twin, like ink pressed between a folded sheet
+  if (uMirror == 1) p.x = -abs(p.x);
   p.y += uTime * 0.01;                       // a very slow drift
   float soft = 0.03 + 0.05 * uSoft;          // edge softness (the photo is a touch out of focus)
 

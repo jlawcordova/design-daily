@@ -41,10 +41,14 @@ if (params.has("clean")) {
   panel.hidden = true;
   document.querySelector<HTMLElement>(".credit")!.hidden = true;
   document.getElementById("pipeline-tab")!.hidden = true;
+  document.querySelector<HTMLElement>(".modes")!.hidden = true;
 }
 
 function readPanel() {
   document.documentElement.dataset.mode = isFlat() ? "flat" : "flower";
+  for (const b of document.querySelectorAll<HTMLButtonElement>(".modes button")) {
+    b.setAttribute("aria-pressed", String(b.dataset.mode === field("mode").value));
+  }
   for (const s of STAGES) stages[s] = stageBox(s).checked;
   for (const out of panel.querySelectorAll<HTMLOutputElement>("output[data-for]")) {
     out.textContent = num(out.dataset.for!).toFixed(2);
@@ -52,6 +56,19 @@ function readPanel() {
   refreshGraph(true);
 }
 panel.addEventListener("input", readPanel);
+
+// The mode switch at the top: flips the panel's Mode menu and keeps the URL
+// shareable (?mode=flat), so a link opens straight into the ink blot.
+for (const b of document.querySelectorAll<HTMLButtonElement>(".modes button")) {
+  b.addEventListener("click", () => {
+    field("mode").value = b.dataset.mode!;
+    const url = new URL(location.href);
+    if (b.dataset.mode === "flat") url.searchParams.set("mode", "flat");
+    else url.searchParams.delete("mode");
+    history.replaceState(null, "", url);
+    readPanel();
+  });
+}
 
 function stageMask() {
   return STAGES.reduce((m, s) => (stages[s] ? m | STAGE_BIT[s] : m), 0);
@@ -103,6 +120,8 @@ function uniforms(time: number): Uniforms {
     flecks: num("flecks"),
     soft: num("soft"),
     yellow: num("yellow"),
+    mirror: (field("mirror") as HTMLInputElement).checked ? 1 : 0,
+    blot: num("blot"),
     time,
     light,
     stages: stageMask(),
