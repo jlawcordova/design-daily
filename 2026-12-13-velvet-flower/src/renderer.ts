@@ -24,6 +24,8 @@ export type Uniforms = {
   flecks: number;
   soft: number;
   yellow: number;
+  mirror: number;
+  blot: number;
 };
 
 function compile(gl: WebGL2RenderingContext, type: number, src: string) {
@@ -62,7 +64,7 @@ export function createRenderer(canvas: HTMLCanvasElement, frag: string = FRAG) {
     center: u("uCenter"), span: u("uSpan"), density: u("uDensity"), dotSize: u("uDotSize"),
     sheen: u("uSheen"), sparkle: u("uSparkle"), veins: u("uVeins"), transl: u("uTransl"),
     ruffle: u("uRuffle"), grain: u("uGrain"), backdrop: u("uBackdrop"),
-    coverage: u("uCoverage"), fleckSize: u("uFleckSize"), flecks: u("uFlecks"), soft: u("uSoft"), yellow: u("uYellow"),
+    coverage: u("uCoverage"), fleckSize: u("uFleckSize"), flecks: u("uFlecks"), soft: u("uSoft"), yellow: u("uYellow"), mirror: u("uMirror"), blot: u("uBlot"),
   };
 
   function draw(s: Uniforms) {
@@ -91,6 +93,8 @@ export function createRenderer(canvas: HTMLCanvasElement, frag: string = FRAG) {
     gl.uniform1f(U.flecks, s.flecks);
     gl.uniform1f(U.soft, s.soft);
     gl.uniform1f(U.yellow, s.yellow);
+    gl.uniform1i(U.mirror, s.mirror);
+    gl.uniform1f(U.blot, s.blot);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   return { gl, draw };

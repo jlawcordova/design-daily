@@ -4,9 +4,9 @@ A small white flower with a speckled violet lip, painted by one fragment
 shader. There are no meshes and no textures: every pixel works out which
 petals it's inside, how each one is curved there, and what colour it is,
 then stacks them back to front. It's flat 2D, but the petals are lit as if
-they had shape. A second mode, **Flat page**, drops the petal and fills the
-whole page with the flower's texture and colours (see
-[Flat mode](#flat-mode-just-the-texture)).
+they had shape. A second mode, **Ink blot**, drops the petal and fills the
+page with the flower's texture and colours, mirrored like a Rorschach blot
+(see [Flat mode](#flat-mode-just-the-texture)).
 
 ![Velvet Flower](./preview.png)
 
@@ -292,7 +292,8 @@ thin rather than cut out of card.
 
 ## Flat mode: just the texture
 
-Pick **Mode → Flat page** (or open `?mode=flat`) and the petal goes away. The
+Press **Ink blot** at the top of the page (bottom on a phone), or open
+`?mode=flat`, and the petal goes away. The
 flower's surface is enlarged and fills the whole page: warm white tissue, the
 violet mass with its white grooves and pale flecks, the lavender haze, and the
 pale yellow-green throat with its grey-violet dashes. It's a separate,
@@ -325,7 +326,18 @@ How it's built:
   wandering white grooves. The violet darkens right beside each groove, where
   the tissue folds.
 
-Its sliders are *Pattern scale*, *Violet coverage*, *White flecks*, *Fleck
+- **Ink-blot symmetry.** The page is folded down the middle before
+  anything is drawn: `p.x = -abs(p.x)`. Then every mark on the left has a
+  mirror twin on the right, the way ink pressed between a folded sheet does.
+  The fold is free: one line, and the whole pattern follows it.
+- **Blot envelope.** *Blot shape* adds to the violet field near the middle
+  (and most of all along the fold, where ink pools) and subtracts toward the
+  edges. A noisy rim splits it into lobes and stray spatters. At 0 the pattern
+  fills the page, and at 1 it's one blot on bare paper. The envelope is
+  measured before the slow drift, so the blot stays put while the texture
+  inside it moves.
+
+Its sliders are *Mirror*, *Blot shape*, *Pattern scale*, *Violet coverage*, *White flecks*, *Fleck
 size*, *Throat yellow*, *Softness*, *Veins* and *Grain*.
 
 **Reviewed for likeness.** A separate reviewer compared each render with the
@@ -340,7 +352,7 @@ flecks are a little crisper inside the densest violet.
 
 | Control | What it changes |
 | --- | --- |
-| Mode | Flower, or Flat page (texture only). |
+| Mode | Flower, or Ink blot (the flat texture, mirrored). |
 | Speckle density | How strongly the violet mask fills in (freckles → solid). |
 | Dot size | The scale of the speckle noise. |
 | Velvet sheen | The strength of the rim term. |

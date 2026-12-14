@@ -10,6 +10,12 @@
   <body>
     <canvas id="view"></canvas>
 
+    <!-- Always-visible mode switch (also in the panel's Mode menu). -->
+    <nav class="modes" aria-label="Mode">
+      <button type="button" data-mode="flower">Flower</button>
+      <button type="button" data-mode="flat">Ink blot</button>
+    </nav>
+
     <p class="credit">Design Daily · 2026-12-13 · <b>Velvet Flower</b> · move the pointer to move the light</p>
 
     <!-- Pipeline as a node graph (src/pipeline.ts). -->
@@ -21,9 +27,12 @@
       <label class="select">Mode
         <select name="mode">
           <option value="flower">Flower</option>
-          <option value="flat">Flat page (texture only)</option>
+          <option value="flat">Ink blot (flat texture)</option>
         </select></label>
       <div class="flat-only">
+        <label class="range"><span><input type="checkbox" name="mirror" checked /> Mirror (ink blot)</span></label>
+        <label class="range">Blot shape <output data-for="blot"></output>
+          <input type="range" name="blot" min="0" max="1" step="0.01" value="0.55" /></label>
         <label class="range">Pattern scale <output data-for="scale"></output>
           <input type="range" name="scale" min="0.3" max="3" step="0.01" value="1" /></label>
         <label class="range">Violet coverage <output data-for="coverage"></output>
