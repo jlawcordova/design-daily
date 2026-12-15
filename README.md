@@ -26,6 +26,7 @@ bun run dev
 | 2026-12-12 | [Pop-up Garden](./2026-12-12-popup-garden) | Pop-up mechanisms as rigid linkages (V-fold, parallel fold), page-driven kinematics, die-cut extruded card, triplanar paper grain + derivative bump, shadow maps, GTAO; book two: alpha-skyline contour cuts, multi-book shelf |
 | 2026-12-13 | [Velvet Flower](./2026-12-13-velvet-flower) | 2D SDF petals, painter's-algorithm layering, height field → finite-difference normals, wrap lighting with blue shade, thresholded-noise speckle, velvet rim sheen, Voronoi sparkle, flat full-page texture mode |
 | 2026-12-14 | [Burger](./2026-12-14-burger) | Lathe + CPU noise bends, patched `MeshPhysicalMaterial`, object-space 3D Worley/fBm surfaces, height-gradient normals, Maillard colour ramp, wrap-lighting subsurface, sheen + clearcoat, seam AO, contact shadows on white |
+| 2026-12-15 | [Glitter Stickers](./2026-12-15-glitter-stickers) | Hex-flake glitter as tilted micro-mirrors, narrow specular flashes, coloured glints on white, height map → normals for puffy stickers, room-reflection silver foil, diffraction-grating holographic foil, Canvas 2D print layers (foil, tint, ink, die-cut border), ransom-note DOM headline, pointer + device-tilt lighting |
 
 [![Voxel Island](./2026-12-09-voxel-island/preview.png)](./2026-12-09-voxel-island)
 
@@ -40,6 +41,8 @@ bun run dev
 [![Velvet Flower](./2026-12-13-velvet-flower/preview.png)](./2026-12-13-velvet-flower)
 
 [![Burger](./2026-12-14-burger/preview.png)](./2026-12-14-burger)
+
+[![Glitter Stickers](./2026-12-15-glitter-stickers/preview.png)](./2026-12-15-glitter-stickers)
 
 ## How I approach a look
 

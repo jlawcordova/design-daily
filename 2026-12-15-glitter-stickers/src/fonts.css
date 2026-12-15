@@ -1,0 +1,11 @@
+/* Magazine typefaces for the cut-out letters, bundled (latin only) so the
+   page works offline and the letters never fall back to a system font. */
+@import "@fontsource/anton/latin-400.css";
+@import "@fontsource/abril-fatface/latin-400.css";
+@import "@fontsource/alfa-slab-one/latin-400.css";
+@import "@fontsource/archivo-black/latin-400.css";
+@import "@fontsource/courier-prime/latin-700.css";
+@import "@fontsource/lobster/latin-400.css";
+@import "@fontsource/playfair-display/latin-900.css";
+@import "@fontsource/playfair-display/latin-900-italic.css";
+@import "@fontsource/shrikhand/latin-400.css";

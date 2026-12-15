@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Glitter Stickers · design-daily 2026-12-15</title>
+    <link rel="stylesheet" href="./src/fonts.css" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <link rel="stylesheet" href="./src/mobile.css" />
+  </head>
+  <body>
+    <canvas id="page" aria-label="White notebook page with glitter and holographic stickers"></canvas>
+
+    <h1 class="headline" id="headline" aria-label="Totally sparkly, 4 ever and ever"></h1>
+
+    <p class="credit">Design Daily · 2026-12-15 · <b>Glitter Stickers</b><span class="credit-hint"> · move the pointer to shine · drag a sticker</span></p>
+
+    <aside class="pipeline" id="pipeline" aria-label="Sticker pipeline" hidden></aside>
+    <button class="pipeline-tab" id="pipeline-tab" type="button">Pipeline <kbd>P</kbd></button>
+
+    <form class="panel" id="panel" onsubmit="return false">
+      <p class="panel__title">Stickers <kbd>H</kbd> hides · <kbd>R</kbd> resets</p>
+      <label class="range">Glitter <output data-for="density"></output>
+        <input type="range" name="density" min="0" max="2" step="0.01" value="1" /></label>
+      <label class="range">Flake size <output data-for="size"></output>
+        <input type="range" name="size" min="0.5" max="2" step="0.01" value="1" /></label>
+      <label class="range">Holographic <output data-for="holo"></output>
+        <input type="range" name="holo" min="0" max="1" step="0.01" value="1" /></label>
+      <label class="range">Puffiness <output data-for="puff"></output>
+        <input type="range" name="puff" min="0" max="2.5" step="0.05" value="1" /></label>
+      <label class="range">Lamp height <output data-for="lamp" data-unit="px"></output>
+        <input type="range" name="lamp" min="60" max="800" step="10" value="240" /></label>
+      <fieldset class="stages">
+        <legend>Stages (or click nodes)</legend>
+        <label><input type="checkbox" name="stage" value="flakes" checked /> Flakes</label>
+        <label><input type="checkbox" name="stage" value="flash" checked /> Flash</label>
+        <label><input type="checkbox" name="stage" value="glint" checked /> Glints</label>
+        <label><input type="checkbox" name="stage" value="emboss" checked /> Emboss</label>
+        <label><input type="checkbox" name="stage" value="foil" checked /> Foil</label>
+        <label><input type="checkbox" name="stage" value="holo" checked /> Holo</label>
+        <label><input type="checkbox" name="stage" value="laminate" checked /> Laminate</label>
+        <label><input type="checkbox" name="stage" value="shadow" checked /> Shadow</label>
+      </fieldset>
+    </form>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

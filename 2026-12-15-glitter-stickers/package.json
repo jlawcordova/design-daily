@@ -1,0 +1,23 @@
+{
+  "name": "glitter-stickers",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --hot ./index.html",
+    "build": "bun build ./index.html --outdir dist --minify",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/abril-fatface": "^5.2.0",
+    "@fontsource/alfa-slab-one": "^5.2.0",
+    "@fontsource/anton": "^5.2.0",
+    "@fontsource/archivo-black": "^5.2.0",
+    "@fontsource/courier-prime": "^5.2.0",
+    "@fontsource/lobster": "^5.2.0",
+    "@fontsource/playfair-display": "^5.2.0",
+    "@fontsource/shrikhand": "^5.2.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0"
+  }
+}
