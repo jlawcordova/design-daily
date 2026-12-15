@@ -19,7 +19,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.setClearColor(0xffffff, 0);
 renderer.toneMapping = THREE.NeutralToneMapping;
-renderer.toneMappingExposure = 0.95;
+renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 app.append(renderer.domElement);
@@ -27,7 +27,7 @@ app.append(renderer.domElement);
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.6;
+scene.environmentIntensity = 0.75;
 
 const camera = new THREE.PerspectiveCamera(28, innerWidth / innerHeight, 0.5, 200);
 const target = new THREE.Vector3(0, 2.15, 0);
@@ -48,7 +48,7 @@ const parts = {
     foodMaterial("bottomBun", { cut: DIM.botH, cutDir: 1, h: DIM.botH, gaps: [DIM.botH, DIM.botH] }),
   ),
   patty: new THREE.Mesh(pattyGeometry(), foodMaterial("patty", { cut: 0, cutDir: 1, h: DIM.pattyT, gaps: [0.0, DIM.pattyT] })),
-  sauce: new THREE.Mesh(sauceGeometry(), foodMaterial("sauce", { cut: 0, cutDir: 1, h: DIM.sauceT, gaps: [-10, -10] })),
+  sauce: new THREE.Mesh(sauceGeometry(), foodMaterial("sauce", { cut: 0, cutDir: 1, h: DIM.sauceT, gaps: [DIM.sauceT, DIM.sauceT] })),
   topBun: new THREE.Mesh(topBunGeometry(), foodMaterial("topBun", { cut: 0, cutDir: -1, h: DIM.topH, gaps: [0, 0] })),
 };
 const baseY = { bottomBun: 0, patty: pattyY, sauce: sauceY, topBun: topY };
@@ -74,10 +74,10 @@ burger.rotation.y = -0.5;
 // Light: a big soft key from the upper left, the room environment as fill,
 // and a weak back/rim light for the edge glow on the crust.
 // ---------------------------------------------------------------------------
-const key = new THREE.DirectionalLight(0xfffaf2, 2.2);
+const key = new THREE.DirectionalLight(0xfff4e6, 2.3);
 key.position.set(-7, 13, 8);
 key.castShadow = true;
-key.shadow.mapSize.set(4096, 4096);
+key.shadow.mapSize.set(2048, 2048);
 key.shadow.camera.left = -8;
 key.shadow.camera.right = 8;
 key.shadow.camera.top = 8;
@@ -89,7 +89,7 @@ key.shadow.normalBias = 0.025;
 key.shadow.radius = 6;
 scene.add(key);
 
-const rim = new THREE.DirectionalLight(0xfff0dc, 0.55);
+const rim = new THREE.DirectionalLight(0xffffff, 0.9);
 rim.position.set(6, 6, -9);
 scene.add(rim);
 

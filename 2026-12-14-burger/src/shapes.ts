@@ -7,10 +7,10 @@ import { fbm3, noise3 } from "./noise.ts";
 export const DIM = {
   bunR: 4.75, // a small "snack" bun, about 9.5 cm across
   topH: 2.75, // crown height of the top bun
-  botH: 1.3, // bottom bun, cut face up
+  botH: 1.5, // bottom bun, cut face up
   pattyR: 4.45, // a touch smaller than the bun
   pattyT: 0.5, // thin, flat-top griddled
-  sauceT: 0.2,
+  sauceT: 0.16,
 };
 
 type V2 = THREE.Vector2;
@@ -53,7 +53,7 @@ function topBunProfile(): V2[] {
 /** Bottom bun: a puck with a soft bottom corner, a slight belly, a crisp cut edge. */
 function bottomBunProfile(): V2[] {
   const { bunR: R, botH: H } = DIM;
-  const rb = 0.5, rt = 0.16, belly = 0.07;
+  const rb = 0.55, rt = 0.18, belly = 0.06;
   const pts: V2[] = [];
   line(v(0, 0), v(R - rb, 0), 36, pts);
   arc(v(R - rb, rb), rb, -Math.PI / 2, 0, 14, pts);
@@ -174,23 +174,21 @@ export function pattyGeometry() {
  */
 export function sauceGeometry() {
   const { sauceT: T, pattyR: PR } = DIM;
-  const R0 = 4.25;
+  const R0 = 3.9;
   // Where the bun squeezed it out: rounded tongues, not spikes. A
   // semicircular angular profile gives each tongue a round tip.
   const lobes = [
-    { a: -0.45, w: 0.4, reach: 0.45 },
-    { a: 0.7, w: 0.25, reach: 0.3 },
-    { a: 1.6, w: 0.35, reach: 0.4 },
-    { a: 2.7, w: 0.45, reach: 0.45 },
-    { a: 3.9, w: 0.28, reach: 0.3 },
-    { a: 5.15, w: 0.35, reach: 0.4 },
+    { a: -0.45, w: 0.5, reach: 0.95 },
+    { a: 0.7, w: 0.32, reach: 0.7 },
+    { a: 1.6, w: 0.42, reach: 0.85 },
+    { a: 2.7, w: 0.6, reach: 0.9 },
+    { a: 3.9, w: 0.35, reach: 0.65 },
+    { a: 5.15, w: 0.45, reach: 0.8 },
   ];
-  // Corner radius = half the thickness: a rounded bead, so the edge
-  // catches a highlight like a real squeeze of sauce.
-  return lathe(slabProfile(R0, T, T * 0.48, 40), 320, (p) => {
+  return lathe(slabProfile(R0, T, 0.06, 40), 320, (p) => {
     const r = Math.hypot(p.x, p.z);
     const th = Math.atan2(p.z, p.x);
-    let reach = 0.22 * noise3(Math.cos(th) * 2.2, Math.sin(th) * 2.2, 8.1);
+    let reach = 0.18 * noise3(Math.cos(th) * 2.2, Math.sin(th) * 2.2, 8.1);
     for (const l of lobes) {
       let d = Math.abs(th - l.a) % (2 * Math.PI);
       if (d > Math.PI) d = 2 * Math.PI - d;
@@ -208,7 +206,7 @@ export function sauceGeometry() {
     }
     // Thicker bead at the rim where it was squeezed out.
     const rim = Math.exp(-(((r - R0 * 0.9) / 0.4) ** 2));
-    y += (p.y - T / 2) * 1.1 * rim;
+    y += (p.y - T / 2) * 0.6 * rim;
     const s = r > 1e-6 ? rr / r : 0;
     p.x *= s;
     p.z *= s;

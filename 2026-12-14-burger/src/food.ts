@@ -25,7 +25,7 @@ export const shared = {
   bumpScale: { value: 1 },
   sssStrength: { value: 1 },
   brown: { value: 1 }, // how far the crust is baked
-  sauceColor: { value: new THREE.Color("#ea9263") },
+  sauceColor: { value: new THREE.Color("#e5844f") },
   explode: { value: 0 },
 };
 
@@ -66,9 +66,10 @@ float crumbHeight(vec3 p) {
 }
 
 float crustHeight(vec3 p) {
-  float wrinkle = fbm(p * vec3(1.4, 2.2, 1.4), 3) * 0.006;
-  float skin = fbm(p * 18.0, 3) * 0.0008;
-  return wrinkle + skin;
+  float wrinkle = fbm(p * vec3(1.4, 2.2, 1.4), 3) * 0.012;
+  float skin = fbm(p * 18.0, 3) * 0.0015;
+  float pin = smoothstep(0.12, 0.04, worley(p * 26.0).x) * -0.002;
+  return wrinkle + skin + pin;
 }
 
 float bunHeight(vec3 p, vec3 n) {
@@ -83,13 +84,13 @@ void bunSurface(vec3 p, vec3 n, out vec3 col, out float rough, out float coat, o
   // above and from the tray. The crown bakes darkest, the sides where buns
   // touched in the tray stay pale, the bottom gets a medium tan.
   float yh = clamp(p.y / uH, 0.0, 1.0);
-  vec3 pale = vec3(0.94, 0.82, 0.62);
-  vec3 gold = vec3(0.71, 0.50, 0.27);
-  vec3 deep = vec3(0.40, 0.24, 0.10);
+  vec3 pale = vec3(0.91, 0.80, 0.61);
+  vec3 gold = vec3(0.74, 0.52, 0.30);
+  vec3 deep = vec3(0.50, 0.31, 0.15);
   vec3 crust;
   if (uKind < 0.5) {
-    float b = smoothstep(0.06, 0.5, yh);
-    float d = smoothstep(0.35, 0.95, yh) * (0.75 + 0.25 * snoise(p * 0.7));
+    float b = smoothstep(0.12, 0.62, yh);
+    float d = smoothstep(0.55, 1.0, yh) * (0.75 + 0.25 * snoise(p * 0.7));
     crust = mix(mix(pale, gold, b), deep, d * uBrown);
   } else {
     float underside = smoothstep(-0.3, -0.85, n.y);
@@ -97,7 +98,8 @@ void bunSurface(vec3 p, vec3 n, out vec3 col, out float rough, out float coat, o
   }
   // Blotchy, uneven colour: no oven bakes evenly.
   float blot = fbm(p * 0.9 + 5.0, 3);
-  crust *= 1.0 + 0.12 * blot;
+  crust *= 1.0 + 0.10 * blot;
+  crust = mix(crust, crust * vec3(1.06, 0.97, 0.92), 0.5 + 0.5 * snoise(p * 3.0));
   if (sMaillard < 0.5) crust = vec3(0.86, 0.72, 0.52);
 
   // Crumb: cream, pores shadowed inside, a faint golden ring near the crust.
@@ -112,10 +114,9 @@ void bunSurface(vec3 p, vec3 n, out vec3 col, out float rough, out float coat, o
 
   col = mix(crust, crumb, m);
   // Egg-washed crust is satin, crumb is dead matte.
-  rough = mix(0.56 + 0.08 * blot - 0.1 * smoothstep(0.35, 1.0, yh), 0.9, m);
-  // Egg wash is a thin glaze: strongest on the crown, gone on the tray band.
-  coat = (1.0 - m) * mix(0.1, 0.45, smoothstep(0.2, 0.8, yh)) * (uKind < 0.5 ? 1.0 : 0.3);
-  sss = mix(vec3(1.0, 0.8, 0.6), vec3(1.0, 0.9, 0.75), m) * mix(0.3, 0.4, m);
+  rough = mix(0.46 + 0.08 * blot - 0.08 * smoothstep(0.5, 1.0, yh), 0.9, m);
+  coat = (1.0 - m) * 0.5;
+  sss = mix(vec3(1.0, 0.75, 0.52), vec3(1.0, 0.88, 0.7), m) * 0.32;
 }
 
 // ---------------------------------------------------------------- meat ----
@@ -181,12 +182,12 @@ void sauceSurface(vec3 p, out vec3 col, out float rough, out float coat, out vec
   float swirl = fbm(p * vec3(1.2, 4.0, 1.2) + vec3(snoise(p * 0.8) * 2.0), 3);
   vec3 ketchup = base * vec3(0.95, 0.72, 0.62);
   vec3 mayo = mix(base, vec3(0.97, 0.86, 0.72), 0.45);
-  col = mix(base, swirl > 0.0 ? ketchup : mayo, smoothstep(0.15, 0.6, abs(swirl)) * 0.18);
+  col = mix(base, swirl > 0.0 ? ketchup : mayo, smoothstep(0.08, 0.45, abs(swirl)) * 0.55);
   float fleck = smoothstep(0.8, 0.88, snoise(p * 14.0));
   col = mix(col, col * vec3(0.7, 0.55, 0.45), fleck * 0.5);
-  rough = 0.26;
-  coat = 1.0;
-  sss = vec3(1.0, 0.6, 0.45) * 0.35;
+  rough = 0.38;
+  coat = 0.7;
+  sss = vec3(1.0, 0.55, 0.4) * 0.8;
 }
 
 float foodHeight(vec3 p, vec3 n) {
@@ -204,11 +205,11 @@ export function foodMaterial(kind: Kind, part: { cut: number; cutDir: number; h:
     roughness: 0.6,
     metalness: 0,
     clearcoat: kind === "sauce" ? 1 : 0.4,
-    clearcoatRoughness: kind === "sauce" ? 0.07 : kind === "patty" ? 0.25 : 0.32,
-    sheen: kind === "topBun" || kind === "bottomBun" ? 0.15 : 0,
+    clearcoatRoughness: kind === "sauce" ? 0.16 : kind === "patty" ? 0.3 : 0.45,
+    sheen: kind === "topBun" || kind === "bottomBun" ? 0.35 : 0,
     sheenRoughness: 0.55,
-    sheenColor: new THREE.Color("#efe0c6"),
-    envMapIntensity: kind === "sauce" ? 1.6 : 1,
+    sheenColor: new THREE.Color("#ffd9a8"),
+    envMapIntensity: 1,
   });
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
@@ -309,8 +310,7 @@ for (int i = 0; i < NUM_DIR_LIGHTS; i++) {
   reflectedLight.directDiffuse += fSss * wrap * directionalLights[i].color * diffuseColor.rgb * RECIPROCAL_PI;
 }
 #endif
-// Shadowed bread and sauce stay warm: light that went in comes back out tinted.
-reflectedLight.indirectDiffuse += fSss * (fSss.r - fSss.b) * 1.5 * reflectedLight.indirectDiffuse;`,
+reflectedLight.indirectDiffuse += fSss * 0.25 * reflectedLight.indirectDiffuse;`,
       )
       .replace(
         "#include <aomap_fragment>",

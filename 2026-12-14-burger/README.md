@@ -192,24 +192,21 @@ pushed out by six "tongues". Each tongue uses a **semicircular** angular
 profile, `√(1 − u²)`, so the tips are round instead of spiky (a Gaussian gave
 triangles). Any part that reaches past the patty's edge is pulled back in to
 hug the side and dropped by 0.7 cm per cm of overhang, so it hangs over the
-edge. A thicker bead forms at the rim, and the slab's corner radius is half its
-thickness, so the visible edge is a rounded bead that catches a highlight
-rather than a flat cut wall. The dressing gets no seam occlusion (it would kill
-its gloss) and a stronger environment reflection (`envMapIntensity` 1.6).
+edge. A thicker bead forms at the rim.
 
-The surface is the `Dressing` colour (default `#ea9263`), mixed with redder
+The surface is the `Dressing` colour (default `#e5844f`), mixed with redder
 ketchup and paler mayo along a warped, stretched fBm swirl, plus a few dark
-flecks. It has roughness 0.26 and a full clearcoat (roughness 0.07): wet
-and creamy.
+flecks. It has roughness 0.38 and a clearcoat (0.7, roughness 0.16): creamy,
+not glassy.
 
 ### Gloss: three kinds of shine
 
 | Surface | Base roughness | Extra layer | Reads as |
 | --- | --- | --- | --- |
-| Crust | 0.46–0.64, glossier at the crown | `sheen` 0.15, clearcoat 0.1 at the sides → 0.45 on the crown | egg-wash glaze |
+| Crust | 0.38–0.54, glossier at the crown | `sheen` 0.35 (warm), clearcoat × 0.5 | egg-wash satin |
 | Crumb | 0.9 | none | dry, matte |
 | Meat | 0.5–0.9 | clearcoat × grease mask | patchy grease |
-| Dressing | 0.26 | clearcoat 1.0 | creamy wet |
+| Dressing | 0.38 | clearcoat 0.7 | creamy wet |
 
 `sheen` is three's cloth/velvet lobe. A little of it gives the soft rim of
 brightness at grazing angles that dusty, fine-textured surfaces like bread
@@ -238,9 +235,8 @@ terminator. The tint per material:
 - **dressing:** red-orange
 - **meat:** almost none
 
-The same tint, weighted by how warm it is (red minus blue), is also added
-to the environment light, so shadowed bread stays warm instead of going
-olive-grey. The `Subsurface` slider scales it.
+A little of the same tint is added to the environment light, which warms the
+fill. The `Subsurface` slider scales it.
 
 ### Seams and shadow on white
 
@@ -269,28 +265,6 @@ burger *on* something.
   reflections. A warm key from the upper left casts the shadows, and a weak
   rim light from behind adds an edge glow on the crust. `Key light` rotates
   the key around the burger.
-
-## Realism pass
-
-The first version read as "nice CG". What changed to make it read as food:
-
-- **Darker, browner crown.** The ramp now reaches a deep brown (`#73401a`-ish)
-  over the top half instead of a light orange. The key light came down from
-  2.6 to 2.2 and exposure to 0.95: the crown was blowing out, and a
-  hue-preserving tone map turns over-bright brown into orange.
-- **Egg-wash glaze where it belongs.** Clearcoat follows height (strong on the
-  crown, almost none on the tray band), and the crust's bump got smaller. A
-  strong bump under a glossy coat looked like cling film.
-- **Warm shadows.** The subsurface tint is added to the indirect light too, so
-  the bun's shadow side stays golden rather than turning olive-grey.
-- **Dressing as a bead, not flaps.** It sits closer to the patty's edge with
-  short tongues, its rim is a full rounded bead, and it skips seam occlusion so
-  it keeps its gloss.
-- **A lower bottom bun** (1.5 → 1.3 cm). It had looked like a cake.
-
-Things that made it *worse* and were removed: fine dark freckles and pinholes
-in the crust albedo (they read as mould or a stipple) and mixing ketchup and
-mayo streaks at high contrast (it looked like salmon).
 
 ## Textures I looked for
 
