@@ -25,6 +25,7 @@ bun run dev
 | 2026-12-11 | [Glass Chess](./2026-12-11-glass-chess) | Lathe geometry, screen-space refraction, per-wavelength dispersion, back-face depth pass, Beer-Lambert absorption, Fresnel, bloom |
 | 2026-12-12 | [Pop-up Garden](./2026-12-12-popup-garden) | Pop-up mechanisms as rigid linkages (V-fold, parallel fold), page-driven kinematics, die-cut extruded card, triplanar paper grain + derivative bump, shadow maps, GTAO; book two: alpha-skyline contour cuts, multi-book shelf |
 | 2026-12-13 | [Velvet Flower](./2026-12-13-velvet-flower) | 2D SDF petals, painter's-algorithm layering, height field → finite-difference normals, wrap lighting with blue shade, thresholded-noise speckle, velvet rim sheen, Voronoi sparkle, flat full-page texture mode |
+| 2026-12-14 | [Burger](./2026-12-14-burger) | Lathe + CPU noise bends, patched `MeshPhysicalMaterial`, object-space 3D Worley/fBm surfaces, height-gradient normals, Maillard colour ramp, wrap-lighting subsurface, sheen + clearcoat, seam AO, contact shadows on white |
 
 [![Voxel Island](./2026-12-09-voxel-island/preview.png)](./2026-12-09-voxel-island)
 
@@ -37,6 +38,8 @@ bun run dev
 [![Pop-up Garden](./2026-12-12-popup-garden/preview.png)](./2026-12-12-popup-garden)
 
 [![Velvet Flower](./2026-12-13-velvet-flower/preview.png)](./2026-12-13-velvet-flower)
+
+[![Burger](./2026-12-14-burger/preview.png)](./2026-12-14-burger)
 
 ## How I approach a look
 
