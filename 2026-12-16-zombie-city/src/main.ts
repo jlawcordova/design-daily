@@ -5,6 +5,7 @@ import { vehicle, blockFootprint, type Kind, type Damage } from "./vehicles";
 import { createWalkers, createSurvivor, type Lure } from "./walkers";
 import { createAsh, createFire, createFlare } from "./fx";
 import { TODAYLAND as P } from "./palette";
+import { NOIR, ink } from "./mode";
 
 const HALF = GRID / 2;
 const stage = createStage({
@@ -17,11 +18,12 @@ const stage = createStage({
   // Low, warm, hazy evening sun from the right, so the tower's shadow
   // falls back across the blocks behind it.
   sunColor: P.peach,
-  sunIntensity: 3.2,
+  // Noir: a harder, whiter key and less fill, so shadows go properly black.
+  sunIntensity: NOIR ? 5 : 3.2,
   sunPosition: [42, 58, 12],
   sky: P.silver,
   ground: P.darkBrown,
-  hemiIntensity: 1.2,
+  hemiIntensity: NOIR ? 0.9 : 1.2,
   zoom: 1,
 });
 const { scene, camera, toon, gradient } = stage;
@@ -29,17 +31,28 @@ const { scene, camera, toon, gradient } = stage;
 // Smog and grade (post pass uniforms).
 const u = stage.pass.material.uniforms;
 u.uTint!.value.setRGB(0.62, 0.66, 0.52);
-u.uMistColor!.value.set(P.silver);
+u.uMistColor!.value.copy(ink(P.silver));
 u.uMistTop!.value = 2.2;
 u.uMistAmount!.value = 0.22;
-u.uSkyHigh!.value.set(P.charcoal);
-u.uSkyLow!.value.set(P.plum);
-u.uSkyGlow!.value.set(P.wine);
-u.uSkylineFar!.value.set("#3b2c48");
-u.uSkylineNear!.value.set("#251f2e");
-u.uWindow!.value.set(P.orange);
+if (NOIR) {
+  // Night, not dusk: a dark sky that lightens towards a grey skyline haze.
+  u.uSkyHigh!.value.setScalar(0.004);
+  u.uSkyLow!.value.setScalar(0.02);
+  u.uSkyGlow!.value.setScalar(0.05);
+  u.uSkylineFar!.value.setScalar(0.09);
+  u.uSkylineNear!.value.setScalar(0.03);
+  u.uWindow!.value.setScalar(0.6);
+} else {
+  u.uSkyHigh!.value.copy(ink(P.charcoal));
+  u.uSkyLow!.value.copy(ink(P.plum));
+  u.uSkyGlow!.value.copy(ink(P.wine));
+  u.uSkylineFar!.value.copy(ink("#3b2c48"));
+  u.uSkylineNear!.value.copy(ink("#251f2e"));
+  u.uWindow!.value.copy(ink(P.orange));
+}
 if (muted("fog")) u.uMistAmount!.value = 0;
-if (muted("grade")) u.uGrade!.value = 0;
+if (muted("grade") || NOIR) u.uGrade!.value = 0;
+u.uNoir!.value = NOIR ? 1 : 0;
 if (muted("outline")) u.uOutlineStrength!.value = u.uHighlightStrength!.value = 0;
 
 // Everything lives in grid space (0..40) inside one group centred on the origin.
@@ -53,7 +66,7 @@ world.add(city.group);
 // Street lights and windows that still have power: small warm point lights.
 if (!muted("fx"))
   for (const p of city.lights) {
-    const l = new THREE.PointLight(p.y < 0 ? P.aqua : p.y > 5 ? P.yellow : P.mint, 6, 7, 1.5);
+    const l = new THREE.PointLight(ink(p.y < 0 ? P.aqua : p.y > 5 ? P.yellow : P.mint), 6, 7, 1.5);
     l.position.copy(p);
     world.add(l);
   }
@@ -91,7 +104,7 @@ const fires = muted("fx")
   : [createFire(new THREE.Vector3(17.8, 1.4, 9.2), 1.8, 1), createFire(new THREE.Vector3(26.6, 1.1, 31.2), 0.6, 2)];
 for (const f of fires) world.add(...f.objects);
 // The barrel the small fire burns in.
-const barrel = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.0, 0.7), toon(P.brown));
+const barrel = new THREE.Mesh(NOIR ? new THREE.CylinderGeometry(0.38, 0.38, 1.0, 10) : new THREE.BoxGeometry(0.7, 1.0, 0.7), toon(P.brown));
 barrel.position.set(26.6, 0.5, 31.2);
 barrel.castShadow = true;
 world.add(barrel);
@@ -158,3 +171,13 @@ stage.run((t, dt) => {
   ash.update(t, dt);
   flare.update(t);
 });
+
+// The caption link flips between the two looks.
+const modeLink = document.getElementById("mode") as HTMLAnchorElement | null;
+if (modeLink) {
+  const q = new URLSearchParams(location.search);
+  if (NOIR) q.delete("mode");
+  else q.set("mode", "noir");
+  modeLink.href = `?${q}`;
+  modeLink.textContent = NOIR ? "colour" : "noir";
+}

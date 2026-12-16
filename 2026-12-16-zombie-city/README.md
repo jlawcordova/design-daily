@@ -24,7 +24,7 @@ bun run build      # static build into ./dist
 
 URL switches: `?px=2` … `?px=6` sets the art-pixel size, `?zoom=2.5` the
 starting zoom, `?mute=light,shadow,outline,fog,grade,fx` turns stages off,
-`?flare=30,20` throws a flare a second in, `?still=8` renders one frame after
+`?mode=noir` switches to the black-and-white look, `?flare=30,20` throws a flare a second in, `?still=8` renders one frame after
 8 simulated seconds (for screenshots).
 
 ## Observe
@@ -62,6 +62,7 @@ then each stage switched back on adds one row of the table.
 | `src/vehicles.ts` | Sedan, cab, police car and bus as ⅓-unit voxel models, with rust / burn damage |
 | `src/walkers.ts` | Box-rigged walkers with a 4-frame shamble, their steering, and the survivor |
 | `src/fx.ts` | Fire, smoke, ash and the road flare, all stepped |
+| `src/mode.ts` | `?mode=noir`: `ink()` greys every colour except pure-red blood |
 | `src/main.ts` | Puts it together: places wrecks, throws flares, runs the loop |
 | `src/palette.ts`, `src/noise.ts` | TodayLand palette and seeded value noise, copied from Day 1 |
 
@@ -189,6 +190,40 @@ intensity jumps with them. Smoke puffs rise, grow and darken over 6 s and
 recycle. Ash drifts down over the whole block. Positions are snapped to a
 ⅙ grid so nothing slides by sub-pixel amounts. The flare flies on a sine
 arc, then sputters red light with sparks.
+
+## Noir mode
+
+[`?mode=noir`](./?mode=noir) (or the **noir** link in the caption) shows the same
+city in black and white, where the only colour left is **red: blood, and the
+light of the survivor's flare**. It also trades some cubes for round shapes:
+sphere heads and capsule limbs on the walkers, sphere-cluster tree crowns,
+cylinder-and-cone water towers, round smoke, a cylinder fire barrel and a
+full moon.
+
+![Noir](./noir.png)
+
+![Noir close-up with a flare](./noir-horde.jpg)
+
+How the one-colour trick works (`src/mode.ts` + the end of `pixelPass.ts`):
+
+1. **Everything goes through `ink()`.** In noir mode it turns any colour into
+   its grey (sRGB luma), *except* `BLOOD`, which becomes pure red `(1, 0, 0)`.
+   Voxel colours, toon materials, lights, fire and sky all pass through it.
+2. **Lighting can't un-red blood.** Light multiplies albedo, so a pure-red
+   surface has zero green and blue under any light. A grey surface only picks
+   up "redness" where red light falls on it, and the flare's point light is
+   the one red light in the scene.
+3. **The post pass splits it back out.** `red = r − max(g, b)` is exactly
+   blood + flare light. The rest is turned to grey, contrast-stretched and
+   snapped to 6 flat ink tones (no dither on surfaces, so it reads as print),
+   then `red` is painted back in one red ink, in 3 dithered steps so the
+   flare's glow falls off in bands. A banded vignette darkens the corners.
+
+Blood is in both modes (pools, a drag trail, stains, bloody hands, the tip of
+the bat); in colour mode it is dark wine and sits in the background, in noir
+it is the first thing you see.
+
+![Noir on a phone](./noir-phone.jpg)
 
 ## Mobile
 

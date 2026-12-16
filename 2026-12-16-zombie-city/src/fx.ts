@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mulberry32 } from "./noise";
 import { TODAYLAND as P } from "./palette";
+import { ink, NOIR, BLOOD } from "./mode";
 
 /**
  * Moving bits that sell "the city is still burning": fire, smoke, falling
@@ -18,20 +19,20 @@ export function createFire(at: THREE.Vector3, size: number, seed: number) {
   const flames = new THREE.InstancedMesh(UNIT, new THREE.MeshBasicMaterial({ color: 0xffffff }), N);
   flames.castShadow = false;
   const base = Array.from({ length: N }, () => new THREE.Vector3((rand() - 0.5) * size, 0, (rand() - 0.5) * size * 0.6));
-  const light = new THREE.PointLight(P.orange, 10 * size, 7 * size + 2, 1.4);
+  const light = new THREE.PointLight(ink(P.orange), 10 * size, 7 * size + 2, 1.4);
   light.position.copy(at).add(new THREE.Vector3(0, 0.8, 0));
   flames.position.copy(at);
-  const cols = [P.yellow, P.orange, P.orange, P.red].map((c) => new THREE.Color(c));
+  const cols = [P.yellow, P.orange, P.orange, P.red].map((c) => ink(c));
   const m = new THREE.Matrix4();
   let last = -1;
 
   // Smoke: puffs rise, grow and darken, then recycle at the base.
   const S = Math.round(18 * size);
-  const smoke = new THREE.InstancedMesh(UNIT, new THREE.MeshToonMaterial({ color: 0xffffff }), S);
+  const smoke = new THREE.InstancedMesh(NOIR ? new THREE.SphereGeometry(0.6, 10, 6) : UNIT, new THREE.MeshToonMaterial({ color: 0xffffff }), S);
   smoke.castShadow = true;
   const puffs = Array.from({ length: S }, (_, i) => ({ age: (i / S) * 6, dx: (rand() - 0.5) * 0.6, dz: (rand() - 0.5) * 0.6 }));
   smoke.position.copy(at);
-  const smokeCols = [P.black, P.charcoal, P.charcoal, P.slate].map((c) => new THREE.Color(c));
+  const smokeCols = [P.black, P.charcoal, P.charcoal, P.slate].map((c) => ink(c));
 
   function update(t: number, dt: number, gradient: THREE.Texture) {
     (smoke.material as THREE.MeshToonMaterial).gradientMap = gradient;
@@ -81,7 +82,7 @@ export function createAsh(count: number, extent: number, top: number) {
     z: rand() * extent,
     v: 0.4 + rand() * 0.5,
   }));
-  const cols = [P.silver, P.white, P.slate].map((c) => new THREE.Color(c));
+  const cols = [P.silver, P.white, P.slate].map((c) => ink(c));
   flakes.forEach((_, i) => mesh.setColorAt(i, cols[i % 3]!));
   const m = new THREE.Matrix4();
   function update(t: number, dt: number) {
@@ -104,17 +105,17 @@ export function createAsh(count: number, extent: number, top: number) {
 /** A road flare: thrown in an arc, then a sputtering red light that draws the walkers. */
 export function createFlare() {
   const g = new THREE.Group();
-  const stick = new THREE.Mesh(UNIT, new THREE.MeshBasicMaterial({ color: P.red }));
+  const stick = new THREE.Mesh(UNIT, new THREE.MeshBasicMaterial({ color: NOIR ? BLOOD : P.red }));
   stick.scale.set(0.35, 0.17, 0.17);
-  const tip = new THREE.Mesh(UNIT, new THREE.MeshBasicMaterial({ color: P.blush }));
+  const tip = new THREE.Mesh(UNIT, new THREE.MeshBasicMaterial({ color: NOIR ? BLOOD : P.blush }));
   tip.scale.setScalar(0.2);
   tip.position.set(0.2, 0.05, 0);
   g.add(stick, tip);
-  const light = new THREE.PointLight(P.red, 0, 9, 1.2);
+  const light = new THREE.PointLight(NOIR ? 0xff0000 : P.red, 0, NOIR ? 8 : 9, 1.4);
   light.position.y = 0.6;
   g.add(light);
   g.visible = false;
-  const sparks = new THREE.InstancedMesh(UNIT, new THREE.MeshBasicMaterial({ color: P.yellow }), 6);
+  const sparks = new THREE.InstancedMesh(UNIT, new THREE.MeshBasicMaterial({ color: NOIR ? BLOOD : P.yellow }), 6);
   g.add(sparks);
   const from = new THREE.Vector3(), to = new THREE.Vector3();
   let start = -10;
@@ -144,7 +145,7 @@ export function createFlare() {
       g.rotation.z = k < 1 ? -t * 12 : 0;
       const f = Math.floor(t * 10);
       const r = mulberry32(f);
-      light.intensity = k < 1 ? 4 : 10 + r() * 8;
+      light.intensity = (k < 1 ? 4 : 10 + r() * 8) * (NOIR ? 1.2 : 1);
       for (let i = 0; i < 6; i++) {
         m.makeScale(0.12, 0.12, 0.12).setPosition(snap(0.2 + (r() - 0.5) * 0.6), snap(0.1 + r() * 0.6), snap((r() - 0.5) * 0.6));
         sparks.setMatrixAt(i, m);

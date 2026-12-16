@@ -32,6 +32,11 @@ body {
   pointer-events: none;
 }
 
+.caption a {
+  color: inherit;
+  pointer-events: auto;
+}
+
 @media (max-width: 600px) {
   .caption { font-size: 11px; bottom: max(12px, env(safe-area-inset-bottom)); }
 }

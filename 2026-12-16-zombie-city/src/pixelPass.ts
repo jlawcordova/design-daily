@@ -42,6 +42,8 @@ export class PixelPass {
         uOutlineStrength: { value: 0.55 },
         uHighlightStrength: { value: 0.3 },
         uGrade: { value: 0.2 },
+        uNoir: { value: 0 },
+        uRedInk: { value: new THREE.Color(0.85, 0.02, 0.02) },
         uInvViewProj: { value: new THREE.Matrix4() },
         uSkyHigh: { value: new THREE.Color() },
         uSkyLow: { value: new THREE.Color() },
@@ -64,7 +66,8 @@ export class PixelPass {
         uniform sampler2D tColor, tDepth, tNormal;
         uniform vec2 uResolution;
         uniform float uDepthRange, uDepthThreshold, uOutlineStrength, uHighlightStrength;
-        uniform float uGrade;
+        uniform float uGrade, uNoir;
+        uniform vec3 uRedInk;
         uniform vec3 uTint, uMistColor;
         uniform vec3 uSkyHigh, uSkyLow, uSkyGlow, uSkylineFar, uSkylineNear, uWindow;
         uniform mat4 uInvViewProj;
@@ -112,6 +115,12 @@ export class PixelPass {
               vec2 cell = floor(px / vec2(2.0, 3.0));
               if (layer == 0 && mod(px.x, 2.0) < 1.0 && mod(px.y, 3.0) < 1.0 && hash(cell.x * 13.0 + cell.y * 7.1) > 0.94) c = uWindow;
             }
+          }
+          // Noir gets a full moon: a hard disc and a dithered halo.
+          if (uNoir > 0.5) {
+            float r = length(px - uResolution * vec2(0.8, 0.8)) / (uResolution.y * 0.07);
+            if (r < 1.0) c = vec3(0.85);
+            else if (r < 1.9 && dither < (1.9 - r) * 0.5) c = mix(c, vec3(0.5), 0.6);
           }
           return c;
         }
@@ -166,6 +175,26 @@ export class PixelPass {
           }
 
           else rgb = sky(vUv, bayer4(gl_FragCoord.xy));
+
+          // Noir (?mode=noir): every scene colour is already grey except pure
+          // red blood, and the only coloured light is the flare's red. So
+          // "redness" r - max(g, b) is exactly blood + flare light. Split it
+          // off, posterise the grey with ordered dithering, crush the blacks,
+          // then paint the redness back in one red ink.
+          if (uNoir > 0.5) {
+            float dither = bayer4(gl_FragCoord.xy);
+            float red = max(0.0, rgb.r - max(rgb.g, rgb.b));
+            float l = dot(rgb - vec3(red, 0.0, 0.0), vec3(0.299, 0.587, 0.114));
+            float p = clamp((sqrt(l) - 0.04) * 1.35, 0.0, 1.0);
+            if (!isSky) p = floor(p * 6.0 + 0.5) / 6.0; // flat ink tones, no dither on surfaces
+            vec3 grey = vec3(p * p);
+            float k = floor(clamp(red * 4.0, 0.0, 1.0) * 3.0 + dither) / 3.0;
+            vec3 ink = uRedInk * (0.5 + 0.7 * clamp(red * 2.5, 0.0, 1.0));
+            rgb = mix(grey, ink, k);
+            // Banded vignette, like an old print darkening at the corners.
+            vec2 q = vUv - 0.5;
+            rgb *= 1.0 - floor(smoothstep(0.15, 0.5, dot(q, q)) * 3.0 + dither) / 3.0 * 0.45;
+          }
 
           gl_FragColor = vec4(rgb, 1.0);
           #include <colorspace_fragment>
