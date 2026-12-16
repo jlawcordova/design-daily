@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { PixelPass } from "./pixelPass";
+import { ink, STYLE } from "./mode";
 
 /**
  * Day 1's stage (low-res canvas, true-isometric ortho camera, 3-band toon
@@ -35,9 +36,11 @@ export const muted = (stage: string) => MUTED.has(stage);
 
 export function createStage(opts: StageOptions) {
   const small = Math.min(innerWidth, innerHeight) < 600;
-  const PIXEL = Math.max(1, Number(params.get("px")) || (small ? 2 : 3));
+  // The drawn styles (sketch, comic) want full resolution for their strokes and dots.
+  const drawn = STYLE === "sketch" || STYLE === "comic";
+  const PIXEL = Math.max(1, Number(params.get("px")) || (drawn ? 1 : small ? 2 : 3));
   const pxLabel = document.getElementById("px");
-  if (pxLabel) pxLabel.textContent = `${PIXEL}× pixels`;
+  if (pxLabel) pxLabel.textContent = drawn ? STYLE : `${PIXEL}× pixels`;
 
   const canvas = document.getElementById("scene") as HTMLCanvasElement;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: params.has("still") });
@@ -46,14 +49,14 @@ export function createStage(opts: StageOptions) {
   renderer.shadowMap.type = THREE.BasicShadowMap;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(opts.background);
+  scene.background = ink(opts.background);
 
   // ---------------------------------------------------------------- lighting
   const gradient = new THREE.DataTexture(new Uint8Array([80, 165, 255]), 3, 1, THREE.RedFormat);
   gradient.minFilter = gradient.magFilter = THREE.NearestFilter;
   gradient.needsUpdate = true;
 
-  const sun = new THREE.DirectionalLight(opts.sunColor, opts.sunIntensity);
+  const sun = new THREE.DirectionalLight(ink(opts.sunColor), opts.sunIntensity);
   sun.position.set(...opts.sunPosition).add(new THREE.Vector3(...opts.target));
   sun.target.position.set(...opts.target);
   sun.castShadow = true;
@@ -66,7 +69,7 @@ export function createStage(opts: StageOptions) {
   sun.shadow.bias = -0.0008;
   sun.shadow.normalBias = 0.04;
   scene.add(sun, sun.target);
-  scene.add(new THREE.HemisphereLight(opts.sky, opts.ground, opts.hemiIntensity));
+  scene.add(new THREE.HemisphereLight(ink(opts.sky), ink(opts.ground), opts.hemiIntensity));
 
   const materials = new Map<string, THREE.Material>();
   /**
@@ -75,9 +78,11 @@ export function createStage(opts: StageOptions) {
    * With ?mute=light it is an unlit MeshBasicMaterial instead.
    */
   const toon = (color: THREE.ColorRepresentation = 0xffffff) => {
-    const k = new THREE.Color(color).getHexString();
+    const c = ink(color);
+    const k = c.getHexString();
     let m = materials.get(k);
     if (!m) {
+      color = c;
       m = muted("light")
         ? new THREE.MeshBasicMaterial({ color })
         : new THREE.MeshToonMaterial({ color, gradientMap: gradient });
@@ -97,7 +102,7 @@ export function createStage(opts: StageOptions) {
     camera.updateMatrixWorld();
   }
   placeCamera();
-  camera.zoom = Number(params.get("zoom")) || opts.zoom;
+  camera.zoom = Number(params.get("zoom")) || (drawn ? 1.5 : opts.zoom); // strokes read better up close
 
   let pass: PixelPass | null = null;
 
@@ -225,6 +230,7 @@ export function createStage(opts: StageOptions) {
   }
 
   return {
+    PIXEL,
     canvas,
     renderer,
     scene,

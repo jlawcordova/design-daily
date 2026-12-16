@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { Voxels, hash3 } from "./voxels";
 import { fbm, valueNoise } from "./noise";
 import { TODAYLAND as P } from "./palette";
+import { MONO, BLOOD } from "./mode";
 
 /**
  * The city block, painted voxel by voxel.
@@ -25,6 +26,8 @@ export const TUNNEL = { z0: 17, z1: 23, y0: -7, y1: -2 };
 
 const inStreetBand = (v: number) => v >= STREET.a && v < STREET.b;
 const inRoad = (v: number) => v >= ROAD.a && v < ROAD.b;
+
+type Toon = (c?: THREE.ColorRepresentation) => THREE.Material;
 
 export interface City {
   group: THREE.Group;
@@ -122,8 +125,9 @@ export function buildCity(toon: (c?: THREE.ColorRepresentation) => THREE.Materia
   brownstone(big, fine, glow, 26, 0, 31, 12, 11, P.brown, P.white, true);
   brownstone(big, fine, glow, 31, 0, 36, 12, 15, P.wine, P.peach, false);
   brownstone(big, fine, glow, 36, 0, 40, 12, 9, P.tan, P.white, false);
-  waterTower(fine, 33 * 2, 15 * 2, 4 * 2);
-  waterTower(fine, 27 * 2, 11 * 2, 5 * 2);
+  const shapes = new THREE.Group(); // black-and-white styles: round things are really round
+  waterTower(fine, shapes, toon, 33 * 2, 15 * 2, 4 * 2);
+  waterTower(fine, shapes, toon, 27 * 2, 11 * 2, 5 * 2);
   // lit window: somebody is still up there
   glow.box(68, 14, 24, 70, 18, 25, P.yellow);
   lights.push(new THREE.Vector3(33.5, 8.5, 12.8));
@@ -131,7 +135,7 @@ export function buildCity(toon: (c?: THREE.ColorRepresentation) => THREE.Materia
   // ================================================================ lot C: brick block, half collapsed (left)
   brick(big, fine, 0, 26, 13, 40, 13);
   // ================================================================ lot D: overgrown park (front)
-  park(big, fine, glow, lights, walkable, ground);
+  park(big, fine, glow, lights, walkable, ground, shapes, toon);
 
   // Rubble spilling from the collapsed corner onto the avenue sidewalk.
   rubble(big, 9, 33, 7, 3.5);
@@ -191,7 +195,8 @@ export function buildCity(toon: (c?: THREE.ColorRepresentation) => THREE.Materia
   group.add(decal);
   const g = glow.build(new THREE.MeshBasicMaterial({ color: 0xffffff }), 0.5, 0);
   g.castShadow = false;
-  group.add(g);
+  group.add(g, shapes);
+  blood(group, toon);
   return { group, walkable, ground, lights };
 }
 
@@ -284,9 +289,25 @@ function brownstone(big: Voxels, fine: Voxels, glow: Voxels, x0: number, z0: num
   vines(big, (y, a) => [x0 + a, y, z1], x1 - x0, 5, 40 + x0);
 }
 
-function waterTower(fine: Voxels, cx: number, y0: number, cz: number) {
+function waterTower(fine: Voxels, shapes: THREE.Group, toon: Toon, cx: number, y0: number, cz: number) {
   // Legs.
   for (const [ox, oz] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) fine.box(cx + ox, y0, cz + oz, cx + ox + 1, y0 + 4, cz + oz + 1, P.black);
+  if (MONO) {
+    // A real cylinder and cone: banded by the toon ramp like an ink drawing.
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 3.5, 12), toon(P.tan));
+    barrel.position.set(cx / 2 + 0.25, y0 / 2 + 2 + 1.75, cz / 2 + 0.25);
+    const hoop = new THREE.Mesh(new THREE.CylinderGeometry(2.05, 2.05, 0.25, 12), toon(P.black));
+    hoop.position.copy(barrel.position).setY(barrel.position.y - 0.6);
+    const hoop2 = hoop.clone();
+    hoop2.position.y += 1.3;
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.2, 1.6, 12), toon(P.charcoal));
+    roof.position.copy(barrel.position).setY(barrel.position.y + 2.55);
+    for (const m of [barrel, hoop, hoop2, roof]) {
+      m.castShadow = m.receiveShadow = true;
+      shapes.add(m);
+    }
+    return;
+  }
   // Barrel: a voxelised cylinder of wooden staves, hoops every 3 rows.
   for (let y = y0 + 4; y < y0 + 11; y++)
     for (let z = -4; z <= 4; z++)
@@ -348,7 +369,7 @@ function brick(big: Voxels, fine: Voxels, x0: number, z0: number, x1: number, z1
 }
 
 /** An overgrown park in the front lot: dead lawn, trees, benches, a subway entrance. */
-function park(big: Voxels, fine: Voxels, glow: Voxels, lights: THREE.Vector3[], walkable: Uint8Array, ground: Float32Array) {
+function park(big: Voxels, fine: Voxels, glow: Voxels, lights: THREE.Vector3[], walkable: Uint8Array, ground: Float32Array, shapes: THREE.Group, toon: Toon) {
   const x0 = STREET.b, z0 = STREET.b;
   for (let z = z0; z < GRID; z++)
     for (let x = x0; x < GRID; x++) {
@@ -375,6 +396,17 @@ function park(big: Voxels, fine: Voxels, glow: Voxels, lights: THREE.Vector3[], 
   for (const [tx, tz, r] of [[33, 30, 4.5], [37, 36, 3.6], [29, 37, 3.2]] as const) {
     fine.box(tx * 2, 0, tz * 2, tx * 2 + 2, 8, tz * 2 + 2, P.darkBrown);
     const cy = 10 + r;
+    if (MONO) {
+      // A crown of overlapping toon spheres instead of a voxel blob.
+      for (let k = 0; k < 7; k++) {
+        const a = hash3(tx, k, tz) * Math.PI * 2, rr = (k ? 0.45 : 0) * r * 0.5;
+        const ball = sphere(toon, k < 3 ? P.deepTeal : P.teal, r * (k ? 0.24 : 0.32));
+        ball.position.set(tx + 0.5 + Math.cos(a) * rr, (cy + (k ? hash3(k, tx, 1) * r * 0.8 - r * 0.2 : 0)) / 2, tz + 0.5 + Math.sin(a) * rr);
+        shapes.add(ball);
+      }
+      walkable[tz * GRID + tx] = 0;
+      continue;
+    }
     for (let y = -r; y <= r; y++)
       for (let z = -r * 1.4; z <= r * 1.4; z++)
         for (let x = -r * 1.4; x <= r * 1.4; x++) {
@@ -483,4 +515,38 @@ function barricade(fine: Voxels, x: number, z: number, len: number) {
   }
   fine.box(x + 3, 3, z, x + 12, 4, z + 1, P.brown);
   fine.carve(x + 6, 0, z, x + 9, 3, z + 2); // the gap they never closed
+}
+
+// ---------------------------------------------------------------------------- shapes + blood
+
+export function sphere(toon: Toon, color: string, r: number) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), toon(color));
+  m.castShadow = m.receiveShadow = true;
+  return m;
+}
+
+/**
+ * Blood on the street: flat pools, a drag trail, hand
+ * prints along the bus. In colour mode it is dark wine and you barely notice
+ * it; in noir it is the only colour in the frame.
+ */
+function blood(group: THREE.Group, toon: Toon) {
+  const mat = toon(BLOOD);
+  const add = (x: number, z: number, r: number, sx = 1) => {
+    const m = new THREE.Mesh(MONO ? new THREE.CircleGeometry(r, 10) : new THREE.PlaneGeometry(r * 1.6, r * 1.6), mat);
+    m.rotation.x = -Math.PI / 2;
+    m.scale.x = sx;
+    m.position.set(x, 0.02 + r * 0.001, z);
+    m.receiveShadow = true;
+    group.add(m);
+  };
+  // Pools under the bus doors and by the barricade.
+  add(21.5, 23.6, 1.1, 1.4);
+  add(23, 23, 0.5);
+  add(19.5, 28.4, 0.8);
+  add(13, 22, 0.6, 1.3);
+  // A drag trail from the flipped car towards the barricade gap.
+  for (let k = 0; k < 9; k++) add(11.5 + k * 1.1, 21 + k * 0.75, 0.22 + (k % 3) * 0.08, 1.6);
+  // Spatter on the tower's lobby sidewalk.
+  for (let k = 0; k < 6; k++) add(14.4 + hash3(k, 2, 2) * 1.2, 6 + hash3(k, 3, 3) * 4, 0.12 + hash3(k, 4, 4) * 0.2);
 }

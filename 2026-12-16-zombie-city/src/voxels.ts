@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { ink } from "./mode";
 
 /**
  * A sparse voxel grid you paint into, then bake into one InstancedMesh.
@@ -15,7 +16,7 @@ export class Voxels {
   readonly cells = new Map<string, number>();
 
   set(x: number, y: number, z: number, c: THREE.ColorRepresentation) {
-    this.cells.set(key(x, y, z), new THREE.Color(c).getHex());
+    this.cells.set(key(x, y, z), ink(c).getHex());
   }
   get(x: number, y: number, z: number) {
     return this.cells.get(key(x, y, z));
@@ -75,7 +76,7 @@ export class Voxels {
       m.makeTranslation((x + 0.5) * size, (y + 0.5) * size, (z + 0.5) * size);
       mesh.setMatrixAt(i, m);
       col.setHex(c);
-      if (jitter > 0) {
+      if (jitter > 0 && c !== 0xff0000) { // never jitter noir's pure red
         col.getHSL(hsl);
         col.setHSL(hsl.h, hsl.s, THREE.MathUtils.clamp(hsl.l + (hash3(x, y, z) - 0.5) * jitter, 0, 1));
       }

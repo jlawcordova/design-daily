@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { mulberry32 } from "./noise";
 import { TODAYLAND as P } from "./palette";
 import { GRID } from "./city";
+import { MONO, BLOOD } from "./mode";
 
 /**
  * The walkers (and one survivor), rigged like a sprite sheet.
@@ -14,9 +15,16 @@ import { GRID } from "./city";
  */
 type Toon = (c?: THREE.ColorRepresentation) => THREE.Material;
 const UNIT = new THREE.BoxGeometry(1, 1, 1);
+// The black-and-white styles trade some boxes for round shapes: unit sphere and capsule,
+// scaled per part exactly like the box.
+const BALL = new THREE.SphereGeometry(0.5, 12, 8);
+const CAPSULE = new THREE.CapsuleGeometry(0.5, 1, 4, 8);
+type Shape = "box" | "ball" | "capsule";
 
-function part(toon: Toon, color: string, w: number, h: number, d: number, x = 0, y = 0, z = 0) {
-  const m = new THREE.Mesh(UNIT, toon(color));
+function part(toon: Toon, color: string, w: number, h: number, d: number, x = 0, y = 0, z = 0, shape: Shape = "box") {
+  const geo = !MONO || shape === "box" ? UNIT : shape === "ball" ? BALL : CAPSULE;
+  const m = new THREE.Mesh(geo, toon(color));
+  if (geo === CAPSULE) h /= 2; // a unit capsule is 2 tall
   m.scale.set(w, h, d);
   m.position.set(x, y, z);
   m.castShadow = true;
@@ -52,8 +60,8 @@ function rig(toon: Toon, look: { skin: string; shirt: string; pants: string; hai
   root.add(body);
   const legL = pivot(0, 0, -0.14);
   const legR = pivot(0, 0, 0.14);
-  legL.add(part(toon, look.pants, 0.24, 0.82, 0.22, 0, -0.41, 0));
-  legR.add(part(toon, look.pants, 0.24, 0.82, 0.22, 0, -0.41, 0));
+  legL.add(part(toon, look.pants, 0.24, 0.82, 0.22, 0, -0.41, 0, "capsule"));
+  legR.add(part(toon, look.pants, 0.24, 0.82, 0.22, 0, -0.41, 0, "capsule"));
   legL.add(part(toon, P.black, 0.32, 0.1, 0.24, 0.05, -0.79, 0));
   legR.add(part(toon, P.black, 0.32, 0.1, 0.24, 0.05, -0.79, 0));
   body.add(legL, legR);
@@ -63,24 +71,26 @@ function rig(toon: Toon, look: { skin: string; shirt: string; pants: string; hai
   torso.add(part(toon, look.shirt, 0.32, 0.62, 0.56, 0, 0.31, 0));
   // Torn hem: a strip of skin showing, and a blood stain.
   torso.add(part(toon, look.skin, 0.34, 0.08, 0.2, 0, 0.04, -0.12 + rand() * 0.24));
-  if (look.blood) torso.add(part(toon, P.wine, 0.34, 0.2, 0.16, 0, 0.42 - rand() * 0.2, rand() * 0.3 - 0.15));
+  if (look.blood) torso.add(part(toon, BLOOD, 0.34, 0.2, 0.16, 0, 0.42 - rand() * 0.2, rand() * 0.3 - 0.15));
 
   const head = pivot(0.02, 0.62, 0);
   torso.add(head);
-  head.add(part(toon, look.skin, 0.4, 0.42, 0.4, 0, 0.21, 0));
-  if (!look.bald) head.add(part(toon, look.hair, 0.42, 0.12, 0.42, -0.02, 0.43, 0));
+  head.add(part(toon, look.skin, 0.44, 0.46, 0.44, 0, 0.21, 0, "ball"));
+  if (!look.bald)
+    head.add(MONO ? part(toon, look.hair, 0.47, 0.36, 0.47, -0.03, 0.31, 0, "ball") : part(toon, look.hair, 0.42, 0.12, 0.42, -0.02, 0.43, 0));
   if (!look.bald) head.add(part(toon, look.hair, 0.1, 0.3, 0.42, -0.17, 0.3, 0));
   // Face: two hollow eyes, a slack dark mouth.
-  head.add(part(toon, P.black, 0.04, 0.08, 0.08, 0.2, 0.26, -0.09));
-  head.add(part(toon, P.black, 0.04, 0.08, 0.08, 0.2, 0.26, 0.09));
-  head.add(part(toon, P.wine, 0.04, 0.06, 0.16, 0.2, 0.1, 0));
+  head.add(part(toon, P.black, 0.05, 0.08, 0.08, 0.21, 0.26, -0.09));
+  head.add(part(toon, P.black, 0.05, 0.08, 0.08, 0.21, 0.26, 0.09));
+  head.add(part(toon, look.blood ? BLOOD : P.wine, 0.04, 0.06, 0.16, 0.2, 0.1, 0));
 
   const armL = pivot(0, 0.56, -0.36);
   const armR = pivot(0, 0.56, 0.36);
   armL.add(part(toon, look.shirt, 0.18, 0.3, 0.16, 0, -0.12, 0));
   armR.add(part(toon, look.shirt, 0.18, 0.3, 0.16, 0, -0.12, 0));
-  armL.add(part(toon, look.skin, 0.16, 0.34, 0.14, 0, -0.42, 0));
-  armR.add(part(toon, look.skin, 0.16, 0.34, 0.14, 0, -0.42, 0));
+  armL.add(part(toon, look.skin, 0.16, 0.34, 0.14, 0, -0.42, 0, "capsule"));
+  armR.add(part(toon, look.skin, 0.16, 0.34, 0.14, 0, -0.42, 0, "capsule"));
+  if (look.blood) armR.add(part(toon, BLOOD, 0.17, 0.12, 0.15, 0, -0.56, 0)); // bloody hands
   torso.add(armL, armR);
   return { root, body, torso, head, armL, armR, legL, legR };
 }
@@ -275,7 +285,7 @@ export function createSurvivor(toon: Toon) {
   // Bat in the right hand.
   const bat = pivot(0, -0.56, 0);
   bat.add(part(toon, P.tan, 0.1, 0.9, 0.1, 0, -0.4, 0));
-  bat.add(part(toon, P.brown, 0.14, 0.18, 0.14, 0, -0.8, 0));
+  bat.add(part(toon, BLOOD, 0.14, 0.18, 0.14, 0, -0.8, 0));
   r.armR.add(bat);
 
   let swingT = -10;
