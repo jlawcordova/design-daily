@@ -24,7 +24,7 @@ bun run build      # static build into ./dist
 
 URL switches: `?px=2` … `?px=6` sets the art-pixel size, `?zoom=2.5` the
 starting zoom, `?mute=light,shadow,outline,fog,grade,fx` turns stages off,
-`?mode=noir` switches to the black-and-white look, `?flare=30,20` throws a flare a second in, `?still=8` renders one frame after
+`?style=noir|sketch|comic` picks a style, `?flare=30,20` throws a flare a second in, `?still=8` renders one frame after
 8 simulated seconds (for screenshots).
 
 ## Observe
@@ -62,7 +62,7 @@ then each stage switched back on adds one row of the table.
 | `src/vehicles.ts` | Sedan, cab, police car and bus as ⅓-unit voxel models, with rust / burn damage |
 | `src/walkers.ts` | Box-rigged walkers with a 4-frame shamble, their steering, and the survivor |
 | `src/fx.ts` | Fire, smoke, ash and the road flare, all stepped |
-| `src/mode.ts` | `?mode=noir`: `ink()` greys every colour except pure-red blood |
+| `src/mode.ts` | `?style=`: the four styles; `ink()` greys every colour except pure-red blood |
 | `src/main.ts` | Puts it together: places wrecks, throws flares, runs the loop |
 | `src/palette.ts`, `src/noise.ts` | TodayLand palette and seeded value noise, copied from Day 1 |
 
@@ -191,22 +191,36 @@ recycle. Ash drifts down over the whole block. Positions are snapped to a
 ⅙ grid so nothing slides by sub-pixel amounts. The flare flies on a sine
 arc, then sputters red light with sparks.
 
-## Noir mode
+## Styles
 
-[`?mode=noir`](./?mode=noir) (or the **noir** link in the caption) shows the same
-city in black and white, where the only colour left is **red: blood, and the
-light of the survivor's flare**. It also trades some cubes for round shapes:
-sphere heads and capsule limbs on the walkers, sphere-cluster tree crowns,
-cylinder-and-cone water towers, round smoke, a cylinder fire barrel and a
-full moon.
+The caption's **style** switch (or `?style=`) picks one of four looks. Colour
+is the original; the other three are black and white with **red only for
+blood and for the flare's light**, and they trade some cubes for round
+shapes: sphere heads and capsule limbs on the walkers, sphere-cluster tree
+crowns, cylinder-and-cone water towers, round smoke, a cylinder fire barrel
+and a full moon.
+
+| `?style=` | Look | How |
+| --- | --- | --- |
+| *(none)* | Colour pixel art | As above |
+| `noir` | Black-and-white pixel art | Grey snapped to 6 flat ink tones at 3× pixels, banded vignette |
+| `sketch` | Charcoal sketch, war-diary mood | Full resolution. Paper grain, a grey wash, then hatching that adds a stroke direction per step darker (diagonal → cross → horizontal), wobbled by noise; contour lines sampled through the same wobble |
+| `comic` | Inked comic page | Full resolution. Three inks: solid black shadows, 45° halftone dots for midtones, bare paper for lights, 2 px black contours; red prints as its own plate (solid for blood, a red dot screen where the flare glows) |
+
+The sketch and comic styles are only loosely inspired by charcoal-drawn war
+games and black-and-white horror comics: nothing is copied from either.
 
 ![Noir](./noir.png)
 
+![Charcoal sketch](./style-sketch.jpg)
+
+![Comic](./style-comic.jpg)
+
 ![Noir close-up with a flare](./noir-horde.jpg)
 
-How the one-colour trick works (`src/mode.ts` + the end of `pixelPass.ts`):
+How the one-colour trick works, for all three (`src/mode.ts` + the end of `pixelPass.ts`):
 
-1. **Everything goes through `ink()`.** In noir mode it turns any colour into
+1. **Everything goes through `ink()`.** In the black-and-white styles it turns any colour into
    its grey (sRGB luma), *except* `BLOOD`, which becomes pure red `(1, 0, 0)`.
    Voxel colours, toon materials, lights, fire and sky all pass through it.
 2. **Lighting can't un-red blood.** Light multiplies albedo, so a pure-red
@@ -214,14 +228,13 @@ How the one-colour trick works (`src/mode.ts` + the end of `pixelPass.ts`):
    up "redness" where red light falls on it, and the flare's point light is
    the one red light in the scene.
 3. **The post pass splits it back out.** `red = r − max(g, b)` is exactly
-   blood + flare light. The rest is turned to grey, contrast-stretched and
-   snapped to 6 flat ink tones (no dither on surfaces, so it reads as print),
-   then `red` is painted back in one red ink, in 3 dithered steps so the
-   flare's glow falls off in bands. A banded vignette darkens the corners.
+   blood + flare light. The rest becomes grey and goes through the style
+   (ink tones, hatching or halftone), then `red` is painted back in one red
+   ink, so the flare's glow falls off in bands, strokes or dots.
 
 Blood is in both modes (pools, a drag trail, stains, bloody hands, the tip of
-the bat); in colour mode it is dark wine and sits in the background, in noir
-it is the first thing you see.
+the bat); in colour mode it is dark wine and sits in the background, in the
+black-and-white styles it is the first thing you see.
 
 ![Noir on a phone](./noir-phone.jpg)
 

@@ -32,7 +32,8 @@ body {
   pointer-events: none;
 }
 
-.caption a {
+.caption a,
+.caption b {
   color: inherit;
   pointer-events: auto;
 }

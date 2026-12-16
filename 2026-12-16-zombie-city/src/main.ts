@@ -5,7 +5,7 @@ import { vehicle, blockFootprint, type Kind, type Damage } from "./vehicles";
 import { createWalkers, createSurvivor, type Lure } from "./walkers";
 import { createAsh, createFire, createFlare } from "./fx";
 import { TODAYLAND as P } from "./palette";
-import { NOIR, ink } from "./mode";
+import { MONO, ink, STYLE, STYLES, STYLE_INDEX } from "./mode";
 
 const HALF = GRID / 2;
 const stage = createStage({
@@ -19,11 +19,11 @@ const stage = createStage({
   // falls back across the blocks behind it.
   sunColor: P.peach,
   // Noir: a harder, whiter key and less fill, so shadows go properly black.
-  sunIntensity: NOIR ? 5 : 3.2,
+  sunIntensity: MONO ? 5 : 3.2,
   sunPosition: [42, 58, 12],
   sky: P.silver,
   ground: P.darkBrown,
-  hemiIntensity: NOIR ? 0.9 : 1.2,
+  hemiIntensity: MONO ? 0.9 : 1.2,
   zoom: 1,
 });
 const { scene, camera, toon, gradient } = stage;
@@ -34,7 +34,7 @@ u.uTint!.value.setRGB(0.62, 0.66, 0.52);
 u.uMistColor!.value.copy(ink(P.silver));
 u.uMistTop!.value = 2.2;
 u.uMistAmount!.value = 0.22;
-if (NOIR) {
+if (MONO) {
   // Night, not dusk: a dark sky that lightens towards a grey skyline haze.
   u.uSkyHigh!.value.setScalar(0.004);
   u.uSkyLow!.value.setScalar(0.02);
@@ -51,8 +51,13 @@ if (NOIR) {
   u.uWindow!.value.copy(ink(P.orange));
 }
 if (muted("fog")) u.uMistAmount!.value = 0;
-if (muted("grade") || NOIR) u.uGrade!.value = 0;
-u.uNoir!.value = NOIR ? 1 : 0;
+if (muted("grade") || MONO) u.uGrade!.value = 0;
+u.uNoir!.value = MONO ? 1 : 0;
+u.uStyle!.value = STYLE_INDEX;
+// Lines and dots are sized in screen pixels; the sky and dithers in "art"
+// pixels of 3 screen pixels, so they keep their chunky look at px=1.
+u.uLine!.value = STYLE === "comic" ? 2 : STYLE === "sketch" ? 1.5 : 1;
+u.uArt!.value = stage.PIXEL === 1 ? 3 : 1;
 if (muted("outline")) u.uOutlineStrength!.value = u.uHighlightStrength!.value = 0;
 
 // Everything lives in grid space (0..40) inside one group centred on the origin.
@@ -104,7 +109,7 @@ const fires = muted("fx")
   : [createFire(new THREE.Vector3(17.8, 1.4, 9.2), 1.8, 1), createFire(new THREE.Vector3(26.6, 1.1, 31.2), 0.6, 2)];
 for (const f of fires) world.add(...f.objects);
 // The barrel the small fire burns in.
-const barrel = new THREE.Mesh(NOIR ? new THREE.CylinderGeometry(0.38, 0.38, 1.0, 10) : new THREE.BoxGeometry(0.7, 1.0, 0.7), toon(P.brown));
+const barrel = new THREE.Mesh(MONO ? new THREE.CylinderGeometry(0.38, 0.38, 1.0, 10) : new THREE.BoxGeometry(0.7, 1.0, 0.7), toon(P.brown));
 barrel.position.set(26.6, 0.5, 31.2);
 barrel.castShadow = true;
 world.add(barrel);
@@ -172,12 +177,18 @@ stage.run((t, dt) => {
   flare.update(t);
 });
 
-// The caption link flips between the two looks.
-const modeLink = document.getElementById("mode") as HTMLAnchorElement | null;
-if (modeLink) {
-  const q = new URLSearchParams(location.search);
-  if (NOIR) q.delete("mode");
-  else q.set("mode", "noir");
-  modeLink.href = `?${q}`;
-  modeLink.textContent = NOIR ? "colour" : "noir";
+// Style switcher in the caption.
+const styleNav = document.getElementById("styles");
+if (styleNav) {
+  for (const st of STYLES) {
+    const q = new URLSearchParams(location.search);
+    q.delete("mode");
+    q.delete("px");
+    if (st.id === "color") q.delete("style");
+    else q.set("style", st.id);
+    const el = document.createElement(st.id === STYLE ? "b" : "a");
+    if (el instanceof HTMLAnchorElement) el.href = `?${q}`;
+    el.textContent = st.label;
+    styleNav.append(el, " ");
+  }
 }

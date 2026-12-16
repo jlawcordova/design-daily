@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { PixelPass } from "./pixelPass";
-import { ink } from "./mode";
+import { ink, STYLE } from "./mode";
 
 /**
  * Day 1's stage (low-res canvas, true-isometric ortho camera, 3-band toon
@@ -36,9 +36,11 @@ export const muted = (stage: string) => MUTED.has(stage);
 
 export function createStage(opts: StageOptions) {
   const small = Math.min(innerWidth, innerHeight) < 600;
-  const PIXEL = Math.max(1, Number(params.get("px")) || (small ? 2 : 3));
+  // The drawn styles (sketch, comic) want full resolution for their strokes and dots.
+  const drawn = STYLE === "sketch" || STYLE === "comic";
+  const PIXEL = Math.max(1, Number(params.get("px")) || (drawn ? 1 : small ? 2 : 3));
   const pxLabel = document.getElementById("px");
-  if (pxLabel) pxLabel.textContent = `${PIXEL}× pixels`;
+  if (pxLabel) pxLabel.textContent = drawn ? STYLE : `${PIXEL}× pixels`;
 
   const canvas = document.getElementById("scene") as HTMLCanvasElement;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: params.has("still") });
@@ -100,7 +102,7 @@ export function createStage(opts: StageOptions) {
     camera.updateMatrixWorld();
   }
   placeCamera();
-  camera.zoom = Number(params.get("zoom")) || opts.zoom;
+  camera.zoom = Number(params.get("zoom")) || (drawn ? 1.5 : opts.zoom); // strokes read better up close
 
   let pass: PixelPass | null = null;
 
@@ -228,6 +230,7 @@ export function createStage(opts: StageOptions) {
   }
 
   return {
+    PIXEL,
     canvas,
     renderer,
     scene,

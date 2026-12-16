@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { mulberry32 } from "./noise";
 import { TODAYLAND as P } from "./palette";
 import { GRID } from "./city";
-import { NOIR, BLOOD } from "./mode";
+import { MONO, BLOOD } from "./mode";
 
 /**
  * The walkers (and one survivor), rigged like a sprite sheet.
@@ -15,14 +15,14 @@ import { NOIR, BLOOD } from "./mode";
  */
 type Toon = (c?: THREE.ColorRepresentation) => THREE.Material;
 const UNIT = new THREE.BoxGeometry(1, 1, 1);
-// Noir mode trades some boxes for round shapes: unit sphere and capsule,
+// The black-and-white styles trade some boxes for round shapes: unit sphere and capsule,
 // scaled per part exactly like the box.
 const BALL = new THREE.SphereGeometry(0.5, 12, 8);
 const CAPSULE = new THREE.CapsuleGeometry(0.5, 1, 4, 8);
 type Shape = "box" | "ball" | "capsule";
 
 function part(toon: Toon, color: string, w: number, h: number, d: number, x = 0, y = 0, z = 0, shape: Shape = "box") {
-  const geo = !NOIR || shape === "box" ? UNIT : shape === "ball" ? BALL : CAPSULE;
+  const geo = !MONO || shape === "box" ? UNIT : shape === "ball" ? BALL : CAPSULE;
   const m = new THREE.Mesh(geo, toon(color));
   if (geo === CAPSULE) h /= 2; // a unit capsule is 2 tall
   m.scale.set(w, h, d);
@@ -77,7 +77,7 @@ function rig(toon: Toon, look: { skin: string; shirt: string; pants: string; hai
   torso.add(head);
   head.add(part(toon, look.skin, 0.44, 0.46, 0.44, 0, 0.21, 0, "ball"));
   if (!look.bald)
-    head.add(NOIR ? part(toon, look.hair, 0.47, 0.36, 0.47, -0.03, 0.31, 0, "ball") : part(toon, look.hair, 0.42, 0.12, 0.42, -0.02, 0.43, 0));
+    head.add(MONO ? part(toon, look.hair, 0.47, 0.36, 0.47, -0.03, 0.31, 0, "ball") : part(toon, look.hair, 0.42, 0.12, 0.42, -0.02, 0.43, 0));
   if (!look.bald) head.add(part(toon, look.hair, 0.1, 0.3, 0.42, -0.17, 0.3, 0));
   // Face: two hollow eyes, a slack dark mouth.
   head.add(part(toon, P.black, 0.05, 0.08, 0.08, 0.21, 0.26, -0.09));

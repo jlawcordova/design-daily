@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { Voxels, hash3 } from "./voxels";
 import { fbm, valueNoise } from "./noise";
 import { TODAYLAND as P } from "./palette";
-import { NOIR, BLOOD } from "./mode";
+import { MONO, BLOOD } from "./mode";
 
 /**
  * The city block, painted voxel by voxel.
@@ -125,7 +125,7 @@ export function buildCity(toon: (c?: THREE.ColorRepresentation) => THREE.Materia
   brownstone(big, fine, glow, 26, 0, 31, 12, 11, P.brown, P.white, true);
   brownstone(big, fine, glow, 31, 0, 36, 12, 15, P.wine, P.peach, false);
   brownstone(big, fine, glow, 36, 0, 40, 12, 9, P.tan, P.white, false);
-  const shapes = new THREE.Group(); // noir mode: round things are really round
+  const shapes = new THREE.Group(); // black-and-white styles: round things are really round
   waterTower(fine, shapes, toon, 33 * 2, 15 * 2, 4 * 2);
   waterTower(fine, shapes, toon, 27 * 2, 11 * 2, 5 * 2);
   // lit window: somebody is still up there
@@ -292,7 +292,7 @@ function brownstone(big: Voxels, fine: Voxels, glow: Voxels, x0: number, z0: num
 function waterTower(fine: Voxels, shapes: THREE.Group, toon: Toon, cx: number, y0: number, cz: number) {
   // Legs.
   for (const [ox, oz] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) fine.box(cx + ox, y0, cz + oz, cx + ox + 1, y0 + 4, cz + oz + 1, P.black);
-  if (NOIR) {
+  if (MONO) {
     // A real cylinder and cone: banded by the toon ramp like an ink drawing.
     const barrel = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 3.5, 12), toon(P.tan));
     barrel.position.set(cx / 2 + 0.25, y0 / 2 + 2 + 1.75, cz / 2 + 0.25);
@@ -396,7 +396,7 @@ function park(big: Voxels, fine: Voxels, glow: Voxels, lights: THREE.Vector3[], 
   for (const [tx, tz, r] of [[33, 30, 4.5], [37, 36, 3.6], [29, 37, 3.2]] as const) {
     fine.box(tx * 2, 0, tz * 2, tx * 2 + 2, 8, tz * 2 + 2, P.darkBrown);
     const cy = 10 + r;
-    if (NOIR) {
+    if (MONO) {
       // A crown of overlapping toon spheres instead of a voxel blob.
       for (let k = 0; k < 7; k++) {
         const a = hash3(tx, k, tz) * Math.PI * 2, rr = (k ? 0.45 : 0) * r * 0.5;
@@ -533,7 +533,7 @@ export function sphere(toon: Toon, color: string, r: number) {
 function blood(group: THREE.Group, toon: Toon) {
   const mat = toon(BLOOD);
   const add = (x: number, z: number, r: number, sx = 1) => {
-    const m = new THREE.Mesh(NOIR ? new THREE.CircleGeometry(r, 10) : new THREE.PlaneGeometry(r * 1.6, r * 1.6), mat);
+    const m = new THREE.Mesh(MONO ? new THREE.CircleGeometry(r, 10) : new THREE.PlaneGeometry(r * 1.6, r * 1.6), mat);
     m.rotation.x = -Math.PI / 2;
     m.scale.x = sx;
     m.position.set(x, 0.02 + r * 0.001, z);
