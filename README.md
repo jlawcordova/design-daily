@@ -27,6 +27,7 @@ bun run dev
 | 2026-12-13 | [Velvet Flower](./2026-12-13-velvet-flower) | 2D SDF petals, painter's-algorithm layering, height field → finite-difference normals, wrap lighting with blue shade, thresholded-noise speckle, velvet rim sheen, Voronoi sparkle, flat full-page texture mode |
 | 2026-12-14 | [Burger](./2026-12-14-burger) | Lathe + CPU noise bends, patched `MeshPhysicalMaterial`, object-space 3D Worley/fBm surfaces, height-gradient normals, Maillard colour ramp, wrap-lighting subsurface, sheen + clearcoat, seam AO, contact shadows on white |
 | 2026-12-15 | [Glitter Stickers](./2026-12-15-glitter-stickers) | Hex-flake glitter as tilted micro-mirrors, narrow specular flashes, coloured glints on white, height map → normals for puffy stickers, room-reflection silver foil, diffraction-grating holographic foil, Canvas 2D print layers (foil, tint, ink, die-cut border), ransom-note DOM headline, pointer + device-tilt lighting |
+| 2026-12-16 | [Zombie City](./2026-12-16-zombie-city) | Sparse voxel builder with hidden-voxel culling, mixed voxel scales, rule-based facades, noise cracks and vines, box-rigged 4-frame sprite walk cycles, grid steering, height mist from depth → world position, Bayer-dithered bands, screen-space dusk skyline, tap-to-lure |
 
 [![Voxel Island](./2026-12-09-voxel-island/preview.png)](./2026-12-09-voxel-island)
 
@@ -43,6 +44,8 @@ bun run dev
 [![Burger](./2026-12-14-burger/preview.png)](./2026-12-14-burger)
 
 [![Glitter Stickers](./2026-12-15-glitter-stickers/preview.png)](./2026-12-15-glitter-stickers)
+
+[![Zombie City](./2026-12-16-zombie-city/preview.png)](./2026-12-16-zombie-city)
 
 ## How I approach a look
 
