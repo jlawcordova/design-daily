@@ -1,6 +1,6 @@
 # 2026-12-27 · Teks Card
 
-Five retro comic trading cards, drawn and printed in code. The characters are
+Six retro comic trading cards, drawn and printed in code. The characters are
 original:
 
 - **No. 5, Super Bagyo**: a typhoon hero in a yellow raincoat, shouting "Walang
@@ -14,13 +14,16 @@ original:
   holding up a bending barbell with one hand. "Isa pa!" is *one more!*, and a 1
   and a 0 are a bar and a plate.
 - **No. 8, Zumba**: a green snake who dances. He's counting himself in.
+- **No. 86, Chef**: a cheerful cook in a dark denim jacket, holding a rice paddle
+  like a sword. In kitchen slang, "86" means a dish has run out, and "Ubos na!"
+  is *all gone!*
 
 There are no image files. Canvas 2D inks the drawing with a pressure-sensitive
 brush, and WebGL2 shaders print it: four ink plates, tint dots, plates that
 don't quite line up, ink that creeps into the paper, and years in somebody's
 pocket.
 
-![Zumba, Heidi, Vela, Vela as a wolf, and Super Bagyo: five retro comic cards](./preview.png)
+![Chef, Zumba, Heidi, Vela, Vela as a wolf, and Super Bagyo: six retro comic cards](./preview.png)
 
 ```sh
 bun install
@@ -163,7 +166,10 @@ coverage, never a screen colour:
 | Pink rays | 0 | 50 / 100 | 25 / 50 |
 | Shine on spandex | 50 | 0 | 0 |
 | Snake | 50 | 0 | 100 |
-| Orange (disco, stage) | 0 | 50 | 100 |
+| Orange (disco, stage, wood, thread) | 0 | 50 | 100 |
+| Dark denim | 100 | 50 | 50 |
+| Pale denim | 50 | 25 | 0 |
+| Kitchen tiles | 50 / 25 | 0 | 25 |
 | Skin | 0 | 25 | 50 |
 | Lips | 0 | 60 | 60 |
 | Shadow on white cloth | 25 | 0 | 0 |
@@ -348,6 +354,26 @@ one is full body, one-handed and bulky.
   which is the quickest way to make an animal a cartoon.
 - **Finish the joke in the layout.** He counts "5, 6, 7..." and the number in the
   corner is the 8.
+
+## Drawing cloth and a costume: Chef
+
+![Chef: line art, ink recipes, printed](./chef.jpg)
+
+J. Law sent a photo of a chef as a starting point. The card keeps the outfit and
+the good mood, not the face, so he's a character and not a portrait.
+
+- **Borrow the costume, invent the person.** The dark denim, the pale front
+  panel and the big turned-back cuffs carry over. The handlebar moustache, the
+  tall hat and the paddle are new.
+- **Dark cloth is drawn with light.** Black folds disappear on dark denim, so the
+  sleeves get pale stripes where they catch the light, plus feathered blacks
+  underneath.
+- **Seams say what the cloth is.** `stitch()` lays orange dashes in the colour
+  plates only, with no black line. That's enough to turn blue-grey into denim.
+- **Both hands on one tilted handle.** The paddle's angle is one number, and the
+  fists, cuffs and forearms are all placed from it. The fist is Heidi's, turned.
+- **A quiet pattern behind a busy figure.** The tiles are two tints with no
+  outlines, so they stay on the wall.
 
 ## Make another card
 

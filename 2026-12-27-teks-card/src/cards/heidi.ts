@@ -111,7 +111,7 @@ function raised(k: Inker) {
 }
 
 /** A fist round the bar, seen from the front: four fingers over, thumb across. */
-function fist(k: Inker) {
+export function fist(k: Inker) {
   const back: Outline = [[[136, 290], [132, 256], [142, 224]], [[142, 224], [178, 216], [214, 224]], [[214, 224], [222, 256], [214, 292]], [[214, 292], [174, 288], [136, 290]]];
   k.flat(back, SKIN);
   for (const run of back.slice(0, 3)) k.stroke(run.map((p) => [p[0], p[1], 7] as Pt));
