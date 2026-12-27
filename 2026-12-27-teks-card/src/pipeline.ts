@@ -2,32 +2,32 @@
 // real press shader run on a small crop of the card with only the stages up to
 // that point switched on, so the column reads top to bottom like a proof.
 // Clicking a node mutes that stage on the card.
+import type { Card, Crop } from "./kit.ts";
 import { STAGE_BITS } from "./shaders.glsl.ts";
 
 const B = STAGE_BITS;
-export type Shot = { crop: [x: number, y: number, w: number]; stages: number; inked: [c: number, m: number, y: number, k: number] };
+/** `crop` is a spot on every card, or the name of one that each card picks for itself. */
+export type Shot = { crop: keyof Card["crops"] | Crop; stages: number; inked: [c: number, m: number, y: number, k: number] };
 export type Node = { id: string; head: string; title: string; text: string; shots: Shot[] };
 
 const ALL: Shot["inked"] = [1, 1, 1, 1];
-const EYES: Shot["crop"] = [262, 252, 220];
-const MOUTH: Shot["crop"] = [372, 352, 84];
 const PROOF = B.spread | B.screen | B.paper;
 
 export const NODES: Node[] = [
-  { id: "key", head: "#3a3a3a", title: "Key: the line art", text: "Brush strokes with a pressure at every point, solid blacks, and feathering. Canvas 2D, drawn once.", shots: [{ crop: EYES, stages: 0, inked: [0, 0, 0, 1] }] },
-  { id: "flats", head: "#8a6a1c", title: "Flats: ink recipes", text: "Flat shapes filled with C, M, Y percentages, not RGB. Skin is M25 Y50, red is M100 Y100.", shots: [{ crop: EYES, stages: 0, inked: [1, 1, 1, 0] }] },
+  { id: "key", head: "#3a3a3a", title: "Key: the line art", text: "Brush strokes with a pressure at every point, solid blacks, and feathering. Canvas 2D, drawn once.", shots: [{ crop: "face", stages: 0, inked: [0, 0, 0, 1] }] },
+  { id: "flats", head: "#8a6a1c", title: "Flats: ink recipes", text: "Flat shapes filled with C, M, Y percentages, not RGB. Skin is M25 Y50, red is M100 Y100.", shots: [{ crop: "face", stages: 0, inked: [1, 1, 1, 0] }] },
   {
     id: "screen", head: "#246283", title: "Tint dots", text: "Each plate turns its percentage into dots on its own angle: Y 0°, M 45°, C 75°.",
     shots: [
-      { crop: MOUTH, stages: B.screen, inked: [0, 0, 1, 0] },
-      { crop: MOUTH, stages: B.screen, inked: [0, 1, 0, 0] },
-      { crop: [318, 640, 84], stages: B.screen, inked: [1, 0, 0, 0] },
+      { crop: "tint", stages: B.screen, inked: [0, 0, 1, 0] },
+      { crop: "tint", stages: B.screen, inked: [0, 1, 0, 0] },
+      { crop: "cyan", stages: B.screen, inked: [1, 0, 0, 0] },
     ],
   },
-  { id: "register", head: "#a3366b", title: "Misregistration", text: "Each colour plate lands a little off, so paper and stray colour peek out beside the line.", shots: [{ crop: MOUTH, stages: PROOF | B.register, inked: ALL }] },
-  { id: "spread", head: "#6b4a9c", title: "Ink spread", text: "Blur the key plate, then threshold it again: corners round off, tight gaps fill in.", shots: [{ crop: [330, 262, 84], stages: PROOF | B.register, inked: [0, 0, 0, 1] }] },
-  { id: "grain", head: "#6b4a9c", title: "Ink on rough board", text: "Blotches thin the ink. Pits in the paper stay bare and show as pale specks.", shots: [{ crop: [250, 150, 110], stages: PROOF | B.register | B.grain, inked: ALL }] },
-  { id: "paper", head: "#7a6a4a", title: "Paper and overprint", text: "Inks are transparent: colour = paper × yellow × magenta × cyan. Black goes on last.", shots: [{ crop: [430, 560, 220], stages: PROOF | B.register | B.grain, inked: ALL }] },
+  { id: "register", head: "#a3366b", title: "Misregistration", text: "Each colour plate lands a little off, so paper and stray colour peek out beside the line.", shots: [{ crop: "tint", stages: PROOF | B.register, inked: ALL }] },
+  { id: "spread", head: "#6b4a9c", title: "Ink spread", text: "Blur the key plate, then threshold it again: corners round off, tight gaps fill in.", shots: [{ crop: "line", stages: PROOF | B.register, inked: [0, 0, 0, 1] }] },
+  { id: "grain", head: "#6b4a9c", title: "Ink on rough board", text: "Blotches thin the ink. Pits in the paper stay bare and show as pale specks.", shots: [{ crop: "solid", stages: PROOF | B.register | B.grain, inked: ALL }] },
+  { id: "paper", head: "#7a6a4a", title: "Paper and overprint", text: "Inks are transparent: colour = paper × yellow × magenta × cyan. Black goes on last.", shots: [{ crop: "overprint", stages: PROOF | B.register | B.grain, inked: ALL }] },
   { id: "wear", head: "#7a4a2a", title: "Wear", text: "Yellowed rim, rubbed corners, scuffs and a pocket crease lift the ink off.", shots: [{ crop: [560, 880, 190], stages: PROOF | B.register | B.grain | B.wear, inked: ALL }] },
   { id: "light", head: "#2b652b", title: "Card in the light", text: "The finished print becomes a texture on a tilting card with a weak sheen and a soft shadow.", shots: [] },
 ];

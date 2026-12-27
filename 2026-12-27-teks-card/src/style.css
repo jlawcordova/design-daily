@@ -18,12 +18,42 @@ html, body { margin: 0; height: 100%; background: #1c1b1b; overflow: hidden; }
   z-index: 6;
 }
 .credit[hidden] { display: none; }
-@media (max-width: 1100px) { .credit-hint { display: none; } }
+@media (max-width: 1560px) { .credit-hint { display: none; } }
+@media (min-width: 761px) and (max-width: 940px) { .credit { display: none; } }
 @media (max-width: 760px), (max-height: 500px) {
   .credit { padding: 2px 4px; background: none; }
   .pn-bar { min-height: 38px; align-items: center; }
 }
 :root:has(.pipeline:not([hidden])) .credit { visibility: hidden; }
+
+/* Card switcher ----------------------------------------------------------- */
+.cards {
+  position: fixed;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgb(20 20 20 / 0.86);
+  z-index: 10;
+}
+.cards[hidden] { display: none; }
+.cards button {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #ddd;
+  font: 500 13px system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cards button:hover { background: #3a3a3a; }
+.cards button[aria-pressed="true"] { background: #efe03a; color: #1c1b1b; }
+@media (pointer: coarse) { .cards button { min-height: 40px; padding: 0 18px; } }
 
 /* Controls panel ---------------------------------------------------------- */
 .panel {
@@ -63,7 +93,7 @@ html, body { margin: 0; height: 100%; background: #1c1b1b; overflow: hidden; }
 .panel fieldset { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
 .panel legend { color: #aaa; font-size: 11px; padding: 0; margin-bottom: 2px; }
 .panel fieldset input { accent-color: #efe03a; }
-:is(.panel, .pipeline, .pipeline-tab) :is(button, input):focus-visible, .pipeline-tab:focus-visible { outline: 2px solid #efe03a; outline-offset: 2px; }
+:is(.panel, .pipeline, .pipeline-tab, .cards) :is(button, input):focus-visible, .pipeline-tab:focus-visible { outline: 2px solid #efe03a; outline-offset: 2px; }
 
 /* Pipeline: a column of nodes -------------------------------------------- */
 .pipeline {

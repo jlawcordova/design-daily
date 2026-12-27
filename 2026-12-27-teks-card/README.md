@@ -1,14 +1,21 @@
 # 2026-12-27 · Teks Card
 
-A retro comic trading card, drawn and printed in code. The character is
-original: **Super Bagyo**, a typhoon hero in a yellow raincoat, shouting
-"Walang pasok!" (*no school today!*), on card number 5 because Signal No. 5 is
-the strongest typhoon warning in the Philippines. There are no image files.
+Two retro comic trading cards, drawn and printed in code. The characters are
+original:
+
+- **No. 5, Super Bagyo**: a typhoon hero in a yellow raincoat, shouting "Walang
+  pasok!" (*no school today!*). Signal No. 5 is the strongest typhoon warning
+  in the Philippines.
+- **No. 15, Taong Lobo** (*werewolf*): leather jacket, spiky hair, sunglasses,
+  arms crossed. The moon is full around the 15th night of a lunar month, and
+  all he has to say about it is "Awoo."
+
+There are no image files.
 Canvas 2D inks the drawing with a pressure-sensitive brush, and WebGL2 shaders
 print it: four ink plates, tint dots, plates that don't quite line up, ink
 that creeps into the paper, and years in somebody's pocket.
 
-![Super Bagyo, a retro comic card](./preview.png)
+![Taong Lobo and Super Bagyo, two retro comic cards](./preview.png)
 
 ```sh
 bun install
@@ -16,11 +23,11 @@ bun run dev      # http://localhost:3000
 bun run build    # static build in dist/
 ```
 
-**Click the card** to print it again, one plate at a time. <kbd>L</kbd> picks
-up a printer's loupe that shows the dots. <kbd>P</kbd> opens the pipeline
+**Click the card** to print it again, one plate at a time. <kbd>←</kbd>
+<kbd>→</kbd> or the buttons under it swap cards. <kbd>L</kbd> picks up a printer's loupe that shows the dots. <kbd>P</kbd> opens the pipeline
 (click a node to mute that stage) and <kbd>H</kbd> toggles the controls.
 
-URL switches: `?mute=screen,register` turns stages off (`key`, `flats`,
+URL switches: `?card=super-bagyo` opens a card, `?mute=screen,register` turns stages off (`key`, `flats`,
 `screen`, `register`, `spread`, `grain`, `paper`, `wear`, `light`),
 `?plates=ym` prints only those plates, `?at=0.9` freezes the print run at that
 second, `?loupe=0.6,0.43` and `?tilt=0.2,-0.1` pin the loupe and the tilt, and
@@ -83,7 +90,7 @@ for another card in the set:
 
 - A **cream margin** of 52 units, then a hand-ruled black frame 8 units thick.
 - One **flat background colour**, with clusters of speed lines growing in from
-  the frame. Here they all slant the same way, because it's rain.
+  the frame. On Super Bagyo they all slant the same way, because it's rain.
 - The figure from the **waist up**, a little left of centre, cropped by the
   name panel. The head and hair take up about 40% of the picture's height.
 - A **number in a circle**, top right, radius 50.
@@ -94,8 +101,9 @@ for another card in the set:
 
 ## The drawing
 
-`src/ink.ts` is a small inking engine and `src/art.ts` is the drawing. Two
-canvases are painted together, like the two pieces of artwork a comic publisher
+`src/ink.ts` is a small inking engine, `src/kit.ts` holds what the cards share
+(ink recipes, frame, number, bubble, title) and each file in `src/cards/` is one
+drawing. Two canvases are painted together, like the two pieces of artwork a comic publisher
 sent to the printer: the **key** (black line art) and the **flats** (colour).
 
 ### The brush: pressure at every point
@@ -140,6 +148,8 @@ coverage, never a screen colour:
 | Yellow (raincoat) | 0 | 0 | 100 |
 | Blue (hair, panel) | 100 | 25 | 0 |
 | Green (umbrella) | 100 | 0 | 100 |
+| Violet (night sky) | 100 | 100 | 0 |
+| Moon craters | 0 | 25 | 100 |
 | Skin | 0 | 25 | 50 |
 | Lips | 0 | 60 | 60 |
 | Shadow on white cloth | 25 | 0 | 0 |
@@ -250,15 +260,43 @@ field, blurred, and it moves away as the card lifts.
 The **loupe** isn't a zoomed picture. It runs `PRESS` again on the small area
 under the glass, so the dots stay sharp.
 
+## The second card: Taong Lobo
+
+![Line art, ink recipes, printed](./taong-lobo.jpg)
+
+The shader didn't change at all. Everything that makes him a different card is
+in `src/cards/taong-lobo.ts`, and most of it is a decision about black:
+
+- **Silhouette first.** He's nearly all black, so he gets a big yellow moon
+  behind him. The spikes and ears read as a shape before any detail does.
+- **Confidence is a pose.** Shoulders wide, arms crossed, head tipped back 4°,
+  one side of the grin higher than the other, eyes half shut.
+- **The werewolf parts replace ordinary ones.** Sideburns become fur, the
+  pupils become two small moons behind the glasses, nails become claws, the dog
+  tag is a bone. Only the ears are added on top.
+- **Leather is black hair again.** The jacket is one black shape, with
+  `strands()` scratching out jagged blue where it bends. Thin blue lines draw
+  the seams, collar and zip, because black lines can't show on black.
+- **Sweep the spikes.** Both edges of a spike bow the same way. When they bow
+  apart, it turns into a leaf.
+- **Leave skin between blacks.** The first sideburns touched the shadow on his
+  neck, and he had a beard.
+- **Put blue under big blacks.** Black ink is slightly see-through too, so black
+  over yellow prints brown. Printers call the fix *rich black*.
+- **Draw facing one way.** The figure is drawn facing right, like Super Bagyo,
+  and flipped at the end so he looks at his speech bubble.
+
 ## Make another card
 
-1. Pick one flat background and one panel colour from the table above.
-2. In `src/art.ts`, draw back to front: hair behind, body, face, hair in front,
-   props. Each shape is `flat()` (colour, and it clears the lines behind it)
-   followed by its strokes.
-3. Put in the blacks before any detail. If it reads as a black and white
+1. Copy a file in `src/cards/`, and add it to the list in `src/cards/index.ts`.
+   The switcher, the plates and the thumbnails pick it up.
+2. Pick one flat background and one panel colour from the table above.
+3. Draw back to front: hair behind, body, face, hair in front, props. Each shape
+   is `flat()` (colour, and it clears the lines behind it) followed by its
+   strokes.
+4. Put in the blacks before any detail. If it reads as a black and white
    drawing (`?mute=flats`), it will read in colour.
-4. Leave the shader alone. The print makes different drawings look like a set.
+5. Leave the shader alone. The print makes different drawings look like a set.
 
 ## Phone
 

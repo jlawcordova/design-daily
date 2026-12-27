@@ -1,5 +1,6 @@
-import { CARD, FONT, drawArt } from "./art.ts";
+import { CARDS } from "./cards/index.ts";
 import { fullScreen, program, target, texture, type Target } from "./gl.ts";
+import { CARD, FONT, drawCard, type Card } from "./kit.ts";
 import { SMALL, mobileDock } from "./mobile.ts";
 import { MUTABLE, createPipeline, type Shot } from "./pipeline.ts";
 import { PRESS_FRAG, SCENE_FRAG, SPREAD_FRAG, STAGE_BITS, STOCK_FRAG, VERT, VERT_RT } from "./shaders.glsl.ts";
@@ -89,6 +90,8 @@ addEventListener("keydown", (e) => {
   if (key === "p") togglePipeline();
   if (key === "l") toggleLoupe();
   if (key === "r") startPrint();
+  const step = key === "arrowright" ? 1 : key === "arrowleft" ? -1 : 0;
+  if (step) showCard(CARDS[(CARDS.indexOf(card) + step + CARDS.length) % CARDS.length]!);
 });
 
 // ---------------------------------------------------------------------------
@@ -98,7 +101,7 @@ const small = Math.min(screen.width, screen.height) < 600;
 const ART = small ? 2 : 2.4; // texels per card unit
 const aw = Math.round(CARD.w * ART), ah = Math.round(CARD.h * ART);
 
-function bakeArt() {
+function bakeArt(c: Card) {
   const make = () => {
     const c = document.createElement("canvas");
     c.width = aw;
@@ -108,11 +111,33 @@ function bakeArt() {
     return x;
   };
   const key = make(), flats = make();
-  drawArt(key, flats);
+  drawCard(c, key, flats);
   const k = key.getImageData(0, 0, aw, ah).data, f = flats.getImageData(0, 0, aw, ah).data;
   const cmyk = new Uint8Array(f.buffer.slice(0));
   for (let i = 3; i < cmyk.length; i += 4) cmyk[i] = k[i]!; // black goes in alpha
   return texture(gl, { data: cmyk, w: aw, h: ah });
+}
+
+// Each card is drawn the first time somebody looks at it, then kept.
+let card = CARDS.find((c) => c.id === params.get("card")) ?? CARDS[0]!;
+let art: WebGLTexture;
+const baked = new Map<string, WebGLTexture>();
+const tabs = $("cards");
+for (const c of CARDS) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = c.name;
+  b.addEventListener("click", () => showCard(c));
+  tabs.append(b);
+}
+function showCard(c: Card) {
+  card = c;
+  if (!baked.has(c.id)) baked.set(c.id, bakeArt(c));
+  art = baked.get(c.id)!;
+  canvas.setAttribute("aria-label", c.alt);
+  [...tabs.children].forEach((b, i) => b.setAttribute("aria-pressed", String(CARDS[i] === c)));
+  dirty.spread = dirty.press = dirty.thumbs = true;
+  startPrint();
 }
 
 // ---------------------------------------------------------------------------
@@ -125,7 +150,6 @@ stockProg.use();
 draw();
 stock.done();
 
-let art: WebGLTexture;
 const spreadA = target(gl, aw >> 1, ah >> 1), spreadB = target(gl, aw >> 1, ah >> 1);
 let sheet: Target; // the printed card
 const lensRT = target(gl, 440, 440);
@@ -172,7 +196,7 @@ function shoot(shot: Shot, w: number, h: number) {
     thumbRT?.free();
     thumbRT = target(gl, w, h);
   }
-  const [x, y, cw] = shot.crop;
+  const [x, y, cw] = typeof shot.crop === "string" ? card.crops[shot.crop] : shot.crop;
   press(thumbRT, [x, y, cw, (cw * h) / w], cw / w, shot.stages, shot.inked.map((v) => v * 1.01));
   const px = new Uint8ClampedArray(w * h * 4);
   gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
@@ -214,14 +238,17 @@ function resize() {
   dpr = Math.min(devicePixelRatio || 1, 2);
   canvas.width = Math.round(W * dpr);
   canvas.height = Math.round(H * dpr);
-  scale = Math.min((H * 0.86) / CARD.h, (W * 0.84) / CARD.w);
+  // leave a strip at the bottom for the card switcher
+  const strip = tabs.hidden ? 0 : 44;
+  scale = Math.min(((H - strip) * 0.88) / CARD.h, (W * 0.84) / CARD.w);
   cx = W / 2;
-  cy = H / 2;
+  cy = (H - strip) / 2;
   // on a narrow window, slide the card out from under the controls
   if (!panel.hidden && !matchMedia(SMALL).matches) {
     const half = (CARD.w * scale) / 2 + 24;
     cx = Math.max(half, Math.min(cx, W - panel.offsetWidth - 14 - half));
   }
+  tabs.style.left = `${cx}px`;
   if (table) gl.deleteTexture(table);
   table = texture(gl, drawTable(W, H, dpr, cx, cy, scale));
   // print a bit larger than it's shown, so the dots survive the tilt
@@ -237,7 +264,7 @@ function resize() {
 // Pointer and phone tilt
 // ---------------------------------------------------------------------------
 const pointer = { x: 0, y: 0, active: false };
-const isUi = (e: Event) => (e.target as HTMLElement).closest?.(".panel, .pipeline, .pipeline-tab, .dock");
+const isUi = (e: Event) => (e.target as HTMLElement).closest?.(".panel, .pipeline, .pipeline-tab, .dock, .cards");
 addEventListener("pointermove", (e) => {
   if (isUi(e)) return;
   Object.assign(pointer, { x: e.clientX, y: e.clientY, active: true });
@@ -382,7 +409,7 @@ function frame(ms: number) {
 
 // ---------------------------------------------------------------------------
 if (params.get("ui") === "0") {
-  panel.hidden = pipelineEl.hidden = pipelineTab.hidden = true;
+  panel.hidden = pipelineEl.hidden = pipelineTab.hidden = tabs.hidden = true;
   document.querySelector<HTMLElement>(".credit")!.hidden = true;
 } else {
   togglePipeline(params.get("pipeline") === "1");
@@ -392,8 +419,7 @@ if (lens.on) toggleLoupe(true);
 readPanel();
 // The lettering is drawn into the plates, so its typeface has to be in first.
 await document.fonts.load(FONT).catch(() => {});
-art = bakeArt();
 resize();
 addEventListener("resize", resize);
-startPrint();
+showCard(card);
 requestAnimationFrame(frame);
