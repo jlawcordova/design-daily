@@ -1,6 +1,6 @@
 # 2026-12-27 · Teks Card
 
-Three retro comic trading cards, drawn and printed in code. The characters are
+Four retro comic trading cards, drawn and printed in code. The characters are
 original:
 
 - **No. 5, Super Bagyo**: a typhoon hero in a yellow raincoat, shouting "Walang
@@ -10,13 +10,16 @@ original:
   and claws that give him away. The moon is full around the 15th night of a
   lunar month, and all he has to say about it is "Awoo."
 - **No. 51, Vela (wolf)**: the same Vela, fully turned.
+- **No. 10, Heidi**: a strongwoman in a blue wrestling singlet, pressing a
+  barbell that bends. "Isa pa!" is *one more!*, and a 1 and a 0 are a bar and a
+  plate.
 
 There are no image files. Canvas 2D inks the drawing with a pressure-sensitive
 brush, and WebGL2 shaders print it: four ink plates, tint dots, plates that
 don't quite line up, ink that creeps into the paper, and years in somebody's
 pocket.
 
-![Vela, Vela as a wolf, and Super Bagyo: three retro comic cards](./preview.png)
+![Heidi, Vela, Vela as a wolf, and Super Bagyo: four retro comic cards](./preview.png)
 
 ```sh
 bun install
@@ -155,6 +158,8 @@ coverage, never a screen colour:
 | Moon craters | 0 | 25 | 100 |
 | Skin in shadow | 0 | 50 | 75 |
 | Wolf fur | 50 | 25 | 25 |
+| Pink rays | 0 | 50 / 100 | 25 / 50 |
+| Shine on spandex | 50 | 0 | 0 |
 | Skin | 0 | 25 | 50 |
 | Lips | 0 | 60 | 60 |
 | Shadow on white cloth | 25 | 0 | 0 |
@@ -300,6 +305,24 @@ The print didn't change for these. Everything new is in `src/cards/vela.ts` and
   neck, and he had a beard.
 - **Put blue under big blacks.** Black ink is slightly see-through too, so black
   over yellow prints brown. Printers call the fix *rich black*.
+
+## Drawing strength: Heidi
+
+![Heidi: line art, ink recipes, printed](./heidi.jpg)
+
+- **Small head, wide everything else.** Her head is a fifth smaller than Super
+  Bagyo's. Nothing says "big" faster, and it costs no extra lines.
+- **Weight needs a witness.** The bar bends, so the plates look heavy. A
+  straight bar would look like a prop.
+- **One arm, drawn once.** An overhead press is symmetrical, so `pair()` draws
+  the left side and mirrors it. The brush wobbles differently each time, and the
+  whole figure leans 1.6°, so it doesn't look stamped.
+- **Muscle is overlap.** Each line starts at the edge of one form and dies on top
+  of the next: shoulder over biceps, biceps over forearm.
+- **Spandex is flat colour plus shine.** A cyan tint where it stretches, solid
+  black down the sides, and very few folds.
+- **Two curved lines with short spikes are closed eyes**, wherever they are. The
+  first shadow under her chest had feathering, and her singlet looked back.
 
 ## Make another card
 
