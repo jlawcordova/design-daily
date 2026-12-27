@@ -1,6 +1,6 @@
 # 2026-12-27 · Teks Card
 
-Four retro comic trading cards, drawn and printed in code. The characters are
+Five retro comic trading cards, drawn and printed in code. The characters are
 original:
 
 - **No. 5, Super Bagyo**: a typhoon hero in a yellow raincoat, shouting "Walang
@@ -10,16 +10,17 @@ original:
   and claws that give him away. The moon is full around the 15th night of a
   lunar month, and all he has to say about it is "Awoo."
 - **No. 51, Vela (wolf)**: the same Vela, fully turned.
-- **No. 10, Heidi**: a strongwoman in a blue wrestling singlet, pressing a
-  barbell that bends. "Isa pa!" is *one more!*, and a 1 and a 0 are a bar and a
-  plate.
+- **No. 10, Heidi**: a big, bulky strongwoman in a blue wrestling singlet,
+  holding up a bending barbell with one hand. "Isa pa!" is *one more!*, and a 1
+  and a 0 are a bar and a plate.
+- **No. 8, Zumba**: a green snake who dances. He's counting himself in.
 
 There are no image files. Canvas 2D inks the drawing with a pressure-sensitive
 brush, and WebGL2 shaders print it: four ink plates, tint dots, plates that
 don't quite line up, ink that creeps into the paper, and years in somebody's
 pocket.
 
-![Heidi, Vela, Vela as a wolf, and Super Bagyo: four retro comic cards](./preview.png)
+![Zumba, Heidi, Vela, Vela as a wolf, and Super Bagyo: five retro comic cards](./preview.png)
 
 ```sh
 bun install
@@ -99,6 +100,7 @@ for another card in the set:
   the frame. On Super Bagyo they all slant the same way, because it's rain.
 - The figure from the **waist up**, a little left of centre, cropped by the
   name panel. The head and hair take up about 40% of the picture's height.
+  Heidi and Zumba break this rule: they're shown head to toe.
 - A **number in a circle**, top right, radius 50.
 - A **name panel** across the bottom 15%, in a second flat colour, with chunky
   outlined letters.
@@ -160,6 +162,8 @@ coverage, never a screen colour:
 | Wolf fur | 50 | 25 | 25 |
 | Pink rays | 0 | 50 / 100 | 25 / 50 |
 | Shine on spandex | 50 | 0 | 0 |
+| Snake | 50 | 0 | 100 |
+| Orange (disco, stage) | 0 | 50 | 100 |
 | Skin | 0 | 25 | 50 |
 | Lips | 0 | 60 | 60 |
 | Shadow on white cloth | 25 | 0 | 0 |
@@ -306,23 +310,44 @@ The print didn't change for these. Everything new is in `src/cards/vela.ts` and
 - **Put blue under big blacks.** Black ink is slightly see-through too, so black
   over yellow prints brown. Printers call the fix *rich black*.
 
-## Drawing strength: Heidi
+## Drawing bulk: Heidi
 
 ![Heidi: line art, ink recipes, printed](./heidi.jpg)
 
-- **Small head, wide everything else.** Her head is a fifth smaller than Super
-  Bagyo's. Nothing says "big" faster, and it costs no extra lines.
-- **Weight needs a witness.** The bar bends, so the plates look heavy. A
-  straight bar would look like a prop.
-- **One arm, drawn once.** An overhead press is symmetrical, so `pair()` draws
-  the left side and mirrors it. The brush wobbles differently each time, and the
-  whole figure leans 1.6°, so it doesn't look stamped.
-- **Muscle is overlap.** Each line starts at the edge of one form and dies on top
-  of the next: shoulder over biceps, biceps over forearm.
+The first Heidi was a waist-up, two-handed press, and she came out lean. This
+one is full body, one-handed and bulky.
+
+- **Bulky is what you don't draw.** No abs, no cut lines. Full, rounded
+  contours, and one fold where a mass turns under: the elbow, the chest, the
+  knee.
+- **Small head, wide everything else.** She's about four and a half heads tall,
+  and her waist is more than twice as wide as her head. Nothing says "big"
+  faster.
+- **Weight needs a witness.** The bar bends, so the plates look heavy. The other
+  fist rests on her hip, so *she* looks like it isn't.
+- **A smaller figure needs fewer, thicker lines.** Her head prints at under half
+  the size of Super Bagyo's, so its lines are about twice as heavy for their size.
+  Shrink a detailed face and it turns to dust.
+- **No solid black under a small chin.** At this size it printed as a beard. A
+  darker skin tint does the same job.
 - **Spandex is flat colour plus shine.** A cyan tint where it stretches, solid
-  black down the sides, and very few folds.
-- **Two curved lines with short spikes are closed eyes**, wherever they are. The
-  first shadow under her chest had feathering, and her singlet looked back.
+  black down the side away from the light, and very few folds.
+
+## Drawing funny: Zumba
+
+![Zumba: line art, ink recipes, printed](./zumba.jpg)
+
+- **One line of action.** He's a single S-curve with a hook at the end. The
+  dance is in the curve, so it's there before he has a face.
+- **A body you can address.** `at(t, u)` gives a point `t` of the way to the tail
+  and `u` of the way from belly to back. Belly plates, markings, leg warmer and
+  wristband are all placed that way, so changing the curve moves everything.
+- **Funny is a mismatch.** Sleepy, very cool eyes over an enormous grin. A
+  sweatband on somebody with no forehead, a leg warmer on somebody with no legs.
+- **Eyes break the outline.** They sit on top of the skull and touch each other,
+  which is the quickest way to make an animal a cartoon.
+- **Finish the joke in the layout.** He counts "5, 6, 7..." and the number in the
+  corner is the 8.
 
 ## Make another card
 

@@ -154,6 +154,8 @@ function showCard(c: Card) {
   if (!baked.has(c.id)) baked.set(c.id, bakeArt(c));
   art = baked.get(c.id)!;
   CARDS.forEach((x, i) => tabs.children[i]!.setAttribute("aria-pressed", String(x === c)));
+  const tab = tabs.children[CARDS.indexOf(c)] as HTMLElement;
+  tabs.scrollLeft = tab.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2; // on a phone the row scrolls
   dirty.spread = dirty.press = dirty.thumbs = true;
   startPrint();
 }
