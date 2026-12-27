@@ -1,21 +1,22 @@
 # 2026-12-27 · Teks Card
 
-Two retro comic trading cards, drawn and printed in code. The characters are
+Three retro comic trading cards, drawn and printed in code. The characters are
 original:
 
 - **No. 5, Super Bagyo**: a typhoon hero in a yellow raincoat, shouting "Walang
   pasok!" (*no school today!*). Signal No. 5 is the strongest typhoon warning
   in the Philippines.
-- **No. 15, Taong Lobo** (*werewolf*): leather jacket, spiky hair, sunglasses,
-  arms crossed. The moon is full around the 15th night of a lunar month, and
-  all he has to say about it is "Awoo."
+- **No. 15, Vela**: spiky hair, crossed arms, a lopsided grin, and ears, fangs
+  and claws that give him away. The moon is full around the 15th night of a
+  lunar month, and all he has to say about it is "Awoo."
+- **No. 51, Vela (wolf)**: the same Vela, fully turned.
 
-There are no image files.
-Canvas 2D inks the drawing with a pressure-sensitive brush, and WebGL2 shaders
-print it: four ink plates, tint dots, plates that don't quite line up, ink
-that creeps into the paper, and years in somebody's pocket.
+There are no image files. Canvas 2D inks the drawing with a pressure-sensitive
+brush, and WebGL2 shaders print it: four ink plates, tint dots, plates that
+don't quite line up, ink that creeps into the paper, and years in somebody's
+pocket.
 
-![Taong Lobo and Super Bagyo, two retro comic cards](./preview.png)
+![Vela, Vela as a wolf, and Super Bagyo: three retro comic cards](./preview.png)
 
 ```sh
 bun install
@@ -24,10 +25,12 @@ bun run build    # static build in dist/
 ```
 
 **Click the card** to print it again, one plate at a time. <kbd>←</kbd>
-<kbd>→</kbd> or the buttons under it swap cards. <kbd>L</kbd> picks up a printer's loupe that shows the dots. <kbd>P</kbd> opens the pipeline
+<kbd>→</kbd> or the buttons under it swap cards, and <kbd>F</kbd> flips the card over. <kbd>L</kbd> picks up a printer's loupe that shows the dots. <kbd>P</kbd> opens the pipeline
 (click a node to mute that stage) and <kbd>H</kbd> toggles the controls.
 
-URL switches: `?card=super-bagyo` opens a card, `?mute=screen,register` turns stages off (`key`, `flats`,
+URL switches: `?card=vela-wolf` opens a card, `?side=back` turns it
+over, `?cutout` shows only the card on a transparent page (1500 × 2000, right
+click to save), `?mute=screen,register` turns stages off (`key`, `flats`,
 `screen`, `register`, `spread`, `grain`, `paper`, `wear`, `light`),
 `?plates=ym` prints only those plates, `?at=0.9` freezes the print run at that
 second, `?loupe=0.6,0.43` and `?tilt=0.2,-0.1` pin the loupe and the tilt, and
@@ -150,6 +153,8 @@ coverage, never a screen colour:
 | Green (umbrella) | 100 | 0 | 100 |
 | Violet (night sky) | 100 | 100 | 0 |
 | Moon craters | 0 | 25 | 100 |
+| Skin in shadow | 0 | 50 | 75 |
+| Wolf fur | 50 | 25 | 25 |
 | Skin | 0 | 25 | 50 |
 | Lips | 0 | 60 | 60 |
 | Shadow on white cloth | 25 | 0 | 0 |
@@ -260,31 +265,41 @@ field, blurred, and it moves away as the card lifts.
 The **loupe** isn't a zoomed picture. It runs `PRESS` again on the small area
 under the glass, so the dots stay sharp.
 
-## The second card: Taong Lobo
+### The back
 
-![Line art, ink recipes, printed](./taong-lobo.jpg)
+The back is the same `PRESS` pass with no ink: bare board with its own fibres,
+yellowed rim and wear. It's printed mirrored, so the crease goes through the
+card and comes out at the same corner. While the card turns, the page checks
+which way its normal points and hands `SCENE` the front or the back. The shadow
+narrows with it.
 
-The shader didn't change at all. Everything that makes him a different card is
-in `src/cards/taong-lobo.ts`, and most of it is a decision about black:
+## Two cards, one character: Vela
 
-- **Silhouette first.** He's nearly all black, so he gets a big yellow moon
-  behind him. The spikes and ears read as a shape before any detail does.
-- **Confidence is a pose.** Shoulders wide, arms crossed, head tipped back 4°,
+![Vela and Vela the wolf: line art, ink recipes, printed](./vela.jpg)
+
+The print didn't change for these. Everything new is in `src/cards/vela.ts` and
+`src/cards/vela-wolf.ts`, and most of it is a decision about black:
+
+- **Silhouette first.** A big yellow moon sits behind him, so the spikes and
+  ears read as a shape before any detail does.
+- **Confidence is a pose.** Wide shoulders, crossed arms, head tipped back 4°,
   one side of the grin higher than the other, eyes half shut.
-- **The werewolf parts replace ordinary ones.** Sideburns become fur, the
-  pupils become two small moons behind the glasses, nails become claws, the dog
-  tag is a bone. Only the ears are added on top.
-- **Leather is black hair again.** The jacket is one black shape, with
-  `strands()` scratching out jagged blue where it bends. Thin blue lines draw
-  the seams, collar and zip, because black lines can't show on black.
+- **Bare skin has no big blacks**, so three other things do that work: long
+  tapered lines that follow the muscles, a darker dot tint down the far side,
+  and one furry forearm.
+- **Skin is lines, fur is tufts.** The chest gets clean strokes and no
+  feathering at all, because short spikes on skin read as hair. The wolf is the
+  opposite: ragged edges, tufts that flick off the outline, loose marks inside.
+- **A variant keeps the pose.** The wolf shares the first card's body code, moon,
+  bone necklace and black forearm, so the two read as one person. Then
+  everything else flips: 15 becomes 51, and the sky and name panel trade
+  colours.
 - **Sweep the spikes.** Both edges of a spike bow the same way. When they bow
   apart, it turns into a leaf.
 - **Leave skin between blacks.** The first sideburns touched the shadow on his
   neck, and he had a beard.
 - **Put blue under big blacks.** Black ink is slightly see-through too, so black
   over yellow prints brown. Printers call the fix *rich black*.
-- **Draw facing one way.** The figure is drawn facing right, like Super Bagyo,
-  and flipped at the end so he looks at his speech bubble.
 
 ## Make another card
 

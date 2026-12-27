@@ -286,6 +286,7 @@ uniform float uScale;   // CSS px per card unit
 uniform mat3 uRot;      // card -> world
 uniform float uSpin;    // in-plane angle, for the shadow
 uniform vec3 uLight;
+uniform float uTurn;    // how much of its width shows mid-flip, for the shadow
 uniform float uLiftH;
 uniform int uStages;
 uniform vec4 uLens;     // x, y, radius (CSS px), strength
@@ -312,9 +313,10 @@ void main() {
   if (lit) {
     vec2 far = vec2(10., 20.) + vec2(18., 34.) * uLiftH;
     float soft = 34. + 40. * uLiftH;
-    float d = sdCard(back * (s - far), 26.);
+    vec2 thin = vec2(1. / uTurn, 1.);
+    float d = sdCard(back * ((s - far) * thin), 26.);
     float sh = .34 * smoothstep(soft, -soft, d);
-    float d2 = sdCard(back * (s - vec2(3., 6.)), 26.);
+    float d2 = sdCard(back * ((s - vec2(3., 6.)) * thin), 26.);
     sh += .28 * smoothstep(12., -6., d2);
     col *= 1. - sh * vec3(.92, .97, 1.);
   }

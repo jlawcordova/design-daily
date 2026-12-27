@@ -90,6 +90,7 @@ addEventListener("keydown", (e) => {
   if (key === "p") togglePipeline();
   if (key === "l") toggleLoupe();
   if (key === "r") startPrint();
+  if (key === "f") flipCard();
   const step = key === "arrowright" ? 1 : key === "arrowleft" ? -1 : 0;
   if (step) showCard(CARDS[(CARDS.indexOf(card) + step + CARDS.length) % CARDS.length]!);
 });
@@ -130,12 +131,29 @@ for (const c of CARDS) {
   b.addEventListener("click", () => showCard(c));
   tabs.append(b);
 }
+const flipBtn = document.createElement("button");
+flipBtn.type = "button";
+flipBtn.className = "flip";
+flipBtn.textContent = "Flip";
+flipBtn.addEventListener("click", () => flipCard());
+tabs.append(flipBtn);
+
+// The back is the same press run with no ink: bare board, its own wear. It's
+// mirrored, so the crease goes through the card and comes out at the same corner.
+const flip = { back: params.get("side") === "back", angle: 0 };
+flip.angle = flip.back ? Math.PI : 0;
+function flipCard(back = !flip.back) {
+  flip.back = back;
+  if (calm) flip.angle = back ? Math.PI : 0;
+  flipBtn.setAttribute("aria-pressed", String(back));
+  canvas.setAttribute("aria-label", back ? "The back of the card: blank, worn cream board" : card.alt);
+}
+
 function showCard(c: Card) {
   card = c;
   if (!baked.has(c.id)) baked.set(c.id, bakeArt(c));
   art = baked.get(c.id)!;
-  canvas.setAttribute("aria-label", c.alt);
-  [...tabs.children].forEach((b, i) => b.setAttribute("aria-pressed", String(CARDS[i] === c)));
+  CARDS.forEach((x, i) => tabs.children[i]!.setAttribute("aria-pressed", String(x === c)));
   dirty.spread = dirty.press = dirty.thumbs = true;
   startPrint();
 }
@@ -152,6 +170,7 @@ stock.done();
 
 const spreadA = target(gl, aw >> 1, ah >> 1), spreadB = target(gl, aw >> 1, ah >> 1);
 let sheet: Target; // the printed card
+let blank: Target; // and its back
 const lensRT = target(gl, 440, 440);
 
 function runSpread() {
@@ -170,7 +189,7 @@ function runSpread() {
   spreadB.done();
 }
 
-function press(t: { bind: () => void }, crop: [number, number, number, number], unitsPerPx: number, stages: number, inked: number[]) {
+function press(t: { bind: () => void }, crop: Rect, unitsPerPx: number, stages: number, inked: number[]) {
   t.bind();
   pressProg.use();
   pressProg.tex("uFlats", 0, art);
@@ -188,7 +207,11 @@ function press(t: { bind: () => void }, crop: [number, number, number, number], 
   draw();
 }
 
-const FULL: [number, number, number, number] = [0, 0, CARD.w, CARD.h];
+type Rect = [x: number, y: number, w: number, h: number];
+const FULL: Rect = [0, 0, CARD.w, CARD.h];
+const NO_INK = [0, 0, 0, 0];
+/** The same spot seen from behind. */
+const mirror = ([x, y, w, h]: Rect): Rect => [CARD.w - x, y, -w, h];
 
 let thumbRT: Target | null = null;
 function shoot(shot: Shot, w: number, h: number) {
@@ -205,6 +228,28 @@ function shoot(shot: Shot, w: number, h: number) {
   return px;
 }
 
+/** ?cutout: just the card, flat, on a transparent page, 1500 x 2000. */
+function cutout() {
+  runSpread();
+  const w = 1500, h = 2000, t = target(gl, w, h);
+  press(t, flip.back ? mirror(FULL) : FULL, CARD.w / w, stageBits(), flip.back ? NO_INK : plateMask().map((v) => v * 1.01));
+  const px = new Uint8ClampedArray(w * h * 4);
+  gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  t.done();
+  for (let i = 3; i < px.length; i += 4) px[i] = 255;
+  const out = document.createElement("canvas");
+  out.width = w;
+  out.height = h;
+  out.className = "cutout";
+  const c = out.getContext("2d")!;
+  c.putImageData(new ImageData(px, w, h), 0, 0);
+  c.globalCompositeOperation = "destination-in";
+  c.beginPath();
+  c.roundRect(0, 0, w, h, (26 * w) / CARD.w);
+  c.fill();
+  document.body.replaceChildren(out);
+}
+
 // ---------------------------------------------------------------------------
 // Printing, one plate at a time, in press order: yellow, magenta, cyan, black
 // ---------------------------------------------------------------------------
@@ -212,6 +257,7 @@ const ORDER = [2, 1, 0, 3]; // indices into C, M, Y, K
 const RUN = 0.62, GAP = 0.5; // seconds one plate takes, seconds between starts
 let printStart = -1e9;
 function startPrint() {
+  flipCard(false);
   printStart = calm ? -1e9 : performance.now() / 1000 + 0.15;
   dirty.press = true;
 }
@@ -255,7 +301,9 @@ function resize() {
   const sw = Math.round(Math.max(900, Math.min(small ? 1500 : 2100, CARD.w * scale * dpr * 1.6)));
   if (sheet?.w !== sw) {
     sheet?.free();
+    blank?.free();
     sheet = target(gl, sw, Math.round((sw * CARD.h) / CARD.w));
+    blank = target(gl, sheet.w, sheet.h);
   }
   dirty.press = true;
 }
@@ -278,7 +326,7 @@ canvas.addEventListener("pointerdown", (e) => {
 canvas.addEventListener("pointerup", (e) => {
   const still = Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8 && performance.now() - down.t < 400;
   const inCard = Math.abs(e.clientX - cx) < (CARD.w * scale) / 2 && Math.abs(e.clientY - cy) < (CARD.h * scale) / 2;
-  if (still && inCard && !lens.on) startPrint();
+  if (still && inCard && !lens.on) flip.back ? flipCard(false) : startPrint();
   if (e.pointerType !== "mouse" && !lens.on) pointer.active = false;
 });
 document.documentElement.addEventListener("pointerleave", () => (pointer.active = false));
@@ -349,6 +397,10 @@ function frame(ms: number) {
   if (dirty.press || p.busy) {
     press(sheet, FULL, CARD.w / sheet.w, bits, inked);
     sheet.done();
+    if (dirty.press) {
+      press(blank, mirror(FULL), CARD.w / sheet.w, bits, NO_INK);
+      blank.done();
+    }
     dirty.press = p.busy; // one more pass after the last plate lands
   }
   if (dirty.thumbs && !pipelineEl.hidden && now > thumbsAt) {
@@ -373,7 +425,14 @@ function frame(ms: number) {
   pose.rx += (rx - pose.rx) * ease;
   pose.ry += (ry - pose.ry) * ease;
   pose.lift += ((pointer.active && !calm && !lens.on ? 1 : 0) - pose.lift) * ease;
-  const m = rotation(pose.rx, pose.ry, REST);
+  const to = flip.back ? Math.PI : 0;
+  flip.angle += Math.sign(to - flip.angle) * Math.min(Math.abs(to - flip.angle), Math.max(0.012, Math.abs(to - flip.angle) * 0.11));
+  const over = Math.sin(flip.angle), turned = pose.ry + flip.angle; // over: 1 when it stands on its edge
+  const m = rotation(pose.rx, turned, REST);
+  // Past the edge we see the other face. Turn its axes round to match, and the
+  // shader never has to know which side it's drawing.
+  const behind = m[8]! < 0;
+  if (behind) for (const i of [0, 1, 2, 6, 7, 8]) m[i] = -m[i]!;
 
   // loupe: print the bit of card under the glass again, much larger
   if (pin) (lens.x = cx + (pin[0]! - 0.5) * CARD.w * scale), (lens.y = cy + (pin[1]! - 0.5) * CARD.h * scale);
@@ -383,22 +442,24 @@ function frame(ms: number) {
   if (lens.show > 0.01) {
     const [ux, uy] = toCard(lens.x, lens.y, m);
     const span = (2 * radius) / (scale * ZOOM);
-    press(lensRT, [ux - span / 2, uy - span / 2, span, span], span / lensRT.w, bits, inked);
+    const under: Rect = [ux - span / 2, uy - span / 2, span, span];
+    press(lensRT, behind ? mirror(under) : under, span / lensRT.w, bits, behind ? NO_INK : inked);
     lensRT.done();
   }
 
   gl.viewport(0, 0, canvas.width, canvas.height);
   sceneProg.use();
-  sceneProg.tex("uCard", 0, sheet.tex);
+  sceneProg.tex("uCard", 0, (behind ? blank : sheet).tex);
   sceneProg.tex("uTable", 1, table!);
   sceneProg.tex("uLoupe", 2, lensRT.tex);
   sceneProg.f2("uView", W, H);
   sceneProg.f2("uCenter", cx, cy);
   sceneProg.f1("uScale", scale);
   sceneProg.m3("uRot", m);
-  sceneProg.f1("uSpin", REST);
+  sceneProg.f1("uSpin", behind ? -REST : REST);
+  sceneProg.f1("uTurn", Math.max(0.06, Math.abs(Math.cos(turned))));
   sceneProg.f3("uLight", -0.34, -0.46, 1);
-  sceneProg.f1("uLiftH", pose.lift);
+  sceneProg.f1("uLiftH", pose.lift + over * 1.4);
   sceneProg.i1("uStages", bits);
   sceneProg.f4("uLens", lens.x, lens.y, radius, lens.show);
   sceneProg.f1("uZoom", ZOOM);
@@ -421,5 +482,8 @@ readPanel();
 await document.fonts.load(FONT).catch(() => {});
 resize();
 addEventListener("resize", resize);
+const startBack = flip.back;
 showCard(card);
+if (startBack) flipCard(true);
+if (params.has("cutout")) cutout();
 requestAnimationFrame(frame);

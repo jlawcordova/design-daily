@@ -1,6 +1,7 @@
 import type { Card } from "../kit.ts";
 import { superBagyo } from "./super-bagyo.ts";
-import { taongLobo } from "./taong-lobo.ts";
+import { velaWolf } from "./vela-wolf.ts";
+import { vela } from "./vela.ts";
 
-/** Newest first: the first one is on the table when the page opens. */
-export const CARDS: Card[] = [taongLobo, superBagyo];
+/** The first one is on the table when the page opens. */
+export const CARDS: Card[] = [vela, velaWolf, superBagyo];

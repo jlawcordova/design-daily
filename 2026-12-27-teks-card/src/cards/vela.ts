@@ -1,21 +1,26 @@
-// No. 15: Taong Lobo, Tagalog for werewolf. The moon is full around the 15th
-// night of a lunar month, which is why he got this number and that grin.
+// No. 15: Vela, a werewolf. The moon is full around the 15th night of a lunar
+// month, which is why he got this number and that grin.
 //
 // He's drawn facing right, then the whole figure is flipped, so his good side
 // looks at the bubble. Placing features is easier when every face you draw
 // points the same way.
-import { curve, type Ink, type Inker, type Outline, type Pt } from "../ink.ts";
-import { BLUE, PANEL, PAPER, RED, SHADE, SKIN, YELLOW, bubble, circle, edges, lock, number, rain, snap, title, type Card } from "../kit.ts";
+import type { Ink, Inker, Outline, Pt } from "../ink.ts";
+import { BLUE, PANEL, PAPER, RED, SKIN, YELLOW, bubble, circle, number, rain, title, type Card } from "../kit.ts";
 
-const NIGHT: Ink = [100, 100, 0];
+export const NIGHT: Ink = [100, 100, 0];
 const CRATER: Ink = [0, 25, 100];
-const EAR: Ink = [0, 50, 50];
+export const EAR: Ink = [0, 50, 50];
+const SKIN_SHADE: Ink = [0, 50, 75];
+
+/** What he's covered in. The werewolf card passes fur and longer claws. */
+export type Coat = { main: Ink; shade: Ink; claws: number };
+const BARE: Coat = { main: SKIN, shade: SKIN_SHADE, claws: 1 };
 
 // --- the sky ---------------------------------------------------------------
 
 const MOON = { x: 375, y: 332, r: 246 };
 
-function moon(k: Inker) {
+export function moon(k: Inker) {
   const disc = circle(MOON.x, MOON.y, MOON.r, 40);
   k.flat(disc, YELLOW);
   // flat patches, overlapping: any line on them and they turn into eyes
@@ -24,7 +29,7 @@ function moon(k: Inker) {
 }
 
 /** A long thin cloud, solid black, combed out at both ends. */
-function cloud(k: Inker, x: number, y: number, w: number, h: number) {
+export function cloud(k: Inker, x: number, y: number, w: number, h: number) {
   for (const puff of [
     [[x - w / 2, y, 0], [x - w * 0.2, y - h * 0.2, h * 0.7], [x + w * 0.15, y, h], [x + w / 2, y + h * 0.1, 0]],
     [[x - w * 0.62, y + h * 0.7, 0], [x - w * 0.1, y + h * 0.6, h * 0.6], [x + w * 0.3, y + h * 0.75, 0]],
@@ -39,7 +44,7 @@ function cloud(k: Inker, x: number, y: number, w: number, h: number) {
 // --- head ------------------------------------------------------------------
 
 /** One spike between two points on the scalp: black, lit along its top edge. */
-function spike(k: Inker, from: [number, number], tip: [number, number], to: [number, number], { bend = 0.1, t = [0.16, 0.66] as [number, number], n = 5, lit = 0.62 } = {}) {
+export function spike(k: Inker, from: [number, number], tip: [number, number], to: [number, number], { bend = 0.1, t = [0.16, 0.66] as [number, number], n = 5, lit = 0.62 } = {}) {
   // both sides bow the same way, which is what makes it a swept lock and not a leaf
   const side = (p: [number, number], amt: number): Pt[] => {
     const dx = tip[0] - p[0], dy = tip[1] - p[1];
@@ -148,33 +153,33 @@ function face(k: Inker) {
   k.feather([[312, 374], [336, 402], [360, 408]], { deg: 66, len: 24, n: 7, w: 8, vary: 0.5, fan: -36 });
   k.strands([[302, 316], [306, 344], [320, 374], [344, 400]], [[322, 310], [326, 344], [332, 372], [350, 396]], { n: 4, t0: 0.12, t1: 0.7, ragged: 0.14, white: true, w: 3 });
 
-  shades(k);
+  eyes(k);
 }
 
-function shades(k: Inker) {
-  // brows show over the frame
-  k.stroke([[408, 288, 1], [400, 280, 10], [384, 268, 12], [354, 262, 8], [326, 270, 0]]);
-  k.stroke([[420, 288, 1], [425, 280, 9], [440, 266, 10], [454, 262, 6], [470, 266, 0]]);
+function eyes(k: Inker) {
+  // low, straight brows, pressed down at the nose
+  k.stroke([[410, 292, 2], [401, 283, 11], [384, 272, 13], [354, 266, 8], [326, 274, 0]]);
+  k.stroke([[420, 292, 2], [426, 283, 10], [441, 270, 11], [455, 266, 6], [470, 270, 0]]);
+  k.stroke([[414, 294, 0], [419, 310, 3], [416, 326, 0]]);
 
-  const near: Outline = [[[336, 292], [366, 288], [402, 294]], [[402, 294], [402, 314], [390, 334], [364, 338], [344, 326], [336, 292]]];
-  const far: Outline = [[[422, 294], [446, 288], [468, 290]], [[468, 290], [468, 312], [460, 330], [440, 334], [427, 320], [422, 294]]];
-  for (const [lens, x, y, r] of [[near, 380, 312, 9.5], [far, 452, 309, 8]] as const) {
-    k.flat(lens, BLUE);
-    k.black(...lens);
-    k.clip(lens, () => {
-      // two slanted glints, then his eyes: two moons, half shut, glowing through
-      k.stroke([[x - 34, y + 26, 0], [x - 18, y, 7], [x - 6, y - 26, 6]], { white: true });
-      k.stroke([[x - 20, y + 28, 0], [x - 8, y + 8, 3], [x - 2, y - 8, 0]], { white: true });
-      k.flat(circle(x + 5, y - 1, r + 3, 12), NIGHT);
-      k.black(...circle(x + 5, y - 1, r + 3, 12));
-      k.flat(circle(x + 5, y - 1, r, 12), YELLOW);
-      k.stroke([[x - 14, y - r - 2, r], [x + 22, y - r + 3, r]]);
+  const near: Outline = [[[346, 318], [356, 312], [374, 311], [390, 314], [397, 320]], [[397, 320], [376, 327], [357, 325], [346, 318]]];
+  const far: Outline = [[[426, 317], [434, 311], [447, 310], [458, 312], [463, 317]], [[463, 317], [448, 325], [434, 324], [426, 317]]];
+  for (const [eye, x, y, r] of [[near, 379, 315, 9.5], [far, 450, 314, 8.8]] as const) {
+    k.flat(eye, PAPER);
+    k.clip(eye, () => {
+      // wolf's eyes: yellow, ringed in black, with a small pupil
+      k.black(...circle(x, y, r + 2.6, 12));
+      k.flat(circle(x, y, r, 12), YELLOW);
+      k.black(...circle(x + 1, y, 4.2, 10));
     });
-    for (const run of lens) k.stroke(run.map((p) => [p[0], p[1], 5.5] as Pt));
   }
-  k.stroke([[334, 292, 9], [366, 288, 8], [404, 295, 7], [414, 299, 6], [423, 295, 7], [446, 288, 7], [469, 291, 6]]);
-  // arm of the glasses, back to the ear
-  k.stroke([[338, 296, 8], [318, 294, 7], [296, 288, 6]]);
+  // the heavy upper lid does the attitude; the lower one is barely there
+  k.stroke([[336, 322, 0], [347, 315, 6], [358, 310, 9], [374, 308.5, 10], [390, 313, 8], [400, 322, 2]]);
+  k.stroke([[424, 321, 2], [433, 311, 7.5], [447, 307.5, 9], [459, 310, 7], [466, 317, 0]]);
+  k.stroke([[354, 325, 0], [376, 329, 3], [394, 323, 0]]);
+  k.stroke([[432, 324, 0], [448, 327, 2.6], [460, 321, 0]]);
+  k.stroke([[350, 301, 0], [370, 297, 3], [390, 302, 0]]);
+  k.stroke([[436, 301, 0], [448, 298, 2.6], [460, 301, 0]]);
 }
 
 function hairFront(k: Inker) {
@@ -193,111 +198,100 @@ function hairFront(k: Inker) {
   spike(k, [336, 220], [322, 318], [296, 250], { bend: -0.1, n: 4 });
 }
 
-function neck(k: Inker) {
-  k.flat([[[322, 400], [320, 470], [286, 520]], [[286, 520], [380, 640], [490, 520]], [[490, 520], [448, 480], [444, 420]], [[444, 420], [322, 400]]], SKIN);
-  k.stroke([[322, 440, 4], [320, 474, 6], [290, 516, 6]]);
-  k.stroke([[444, 440, 4], [448, 482, 6], [482, 514, 6]]);
-  const under: Outline = [[[318, 384], [352, 410], [400, 430], [446, 410]], [[446, 410], [447, 466]], [[447, 466], [424, 482], [392, 480], [352, 462], [320, 432]], [[320, 432], [318, 384]]];
-  k.flat(under, BLUE);
-  k.black(...under);
-  k.feather([[324, 440], [352, 462], [386, 478]], { deg: 72, len: 50, n: 8, w: 6, vary: 0.45 });
-  k.feather([[400, 480], [444, 468]], { deg: 102, len: 16, n: 5, w: 5, vary: 0.5 });
-  k.stroke([[352, 510, 0], [368, 536, 4], [380, 558, 5]]);
-  k.stroke([[438, 500, 0], [422, 530, 3.5], [406, 556, 5]]);
-}
+// --- body ------------------------------------------------------------------
+// All skin, so there are no big blacks to lean on. Long tapered lines follow the
+// muscles, a dot tint turns the far side, and the fur on his arm is the black.
 
-// --- jacket ----------------------------------------------------------------
-
-function jacket(k: Inker) {
-  // shirt
-  k.flat([[[296, 528], [330, 566], [388, 586], [446, 566], [480, 526]], [[480, 526], [470, 700]], [[470, 700], [300, 700]], [[300, 700], [296, 528]]], PAPER);
-  k.flat([[[296, 528], [334, 570], [346, 620], [340, 700]], [[340, 700], [296, 700]], [[296, 700], [296, 528]]], SHADE);
-  k.stroke([[300, 532, 6], [330, 564, 6], [388, 585, 7], [446, 564, 6], [478, 530, 6]]);
-  k.stroke([[300, 546, 0], [330, 577, 2.5], [388, 598, 3], [446, 577, 2.5], [478, 544, 0]]);
-  // chest hair over the collar
-  k.feather([[352, 572], [388, 582], [424, 570]], { deg: -90, len: 34, n: 9, w: 5, vary: 0.5, fan: 60 });
-  // dog tag
-  k.stroke([[322, 512, 2.6], [344, 566, 2.6], [386, 618, 2.6]]);
-  k.stroke([[452, 512, 2.6], [430, 566, 2.6], [392, 618, 2.6]]);
-  const bone: Outline = [[[374, 634], [364, 638], [358, 630], [364, 624], [359, 617], [367, 612], [375, 619], [403, 621], [412, 615], [419, 621], [413, 628], [418, 635], [410, 641], [402, 635]]];
-  k.flat(bone, YELLOW);
-  k.stroke(bone[0]!.map((p) => [p[0], p[1], 4] as Pt), { closed: true });
-
-  // body of the jacket, one black mass
-  const left: Outline = [[[318, 476], [244, 506], [178, 544], [134, 614], [112, 700], [122, 812]], [[122, 812], [350, 812]], [[350, 812], [340, 690], [318, 476]]];
-  const right: Outline = [[[446, 480], [536, 502], [598, 540], [644, 612], [664, 700], [656, 812]], [[656, 812], [400, 812]], [[400, 812], [424, 690], [446, 480]]];
-  const hem: Outline = [[[130, 690], [650, 690]], [[650, 690], [650, 812]], [[650, 812], [130, 812]], [[130, 812], [130, 690]]];
-  for (const o of [left, right, hem]) {
-    k.flat(o, BLUE);
-    k.black(...o);
-  }
-
-  // shoulders and upper arms: the shine follows the round of the arm
-  k.strands([[214, 542], [164, 604], [142, 690]], [[262, 548], [222, 622], [206, 700]], { n: 12, t0: 0.06, t1: 0.42, ragged: 0.12, white: true });
-  k.strands([[150, 640], [136, 700], [140, 752]], [[186, 650], [176, 706], [180, 748]], { n: 7, t0: 0.2, t1: 0.75, ragged: 0.16, white: true });
-  k.strands([[572, 544], [616, 610], [634, 690]], [[536, 556], [570, 624], [588, 700]], { n: 10, t0: 0.06, t1: 0.4, ragged: 0.12, white: true });
-  // a line of blue inside the outline keeps the black from going flat
-  k.stroke([[246, 516, 0], [188, 550, 3.5], [146, 618, 4], [124, 700, 3.5], [128, 780, 0]], { white: true });
-  k.stroke([[530, 510, 0], [592, 548, 3.5], [634, 614, 4], [652, 700, 3.5], [648, 780, 0]], { white: true });
-
-  collar(k);
-  arms(k);
-}
-
-function collar(k: Inker) {
-  const parts: [Outline, Pt[][]][] = [
-    // lapels
-    [[[[256, 552], [210, 606]], [[210, 606], [262, 646], [342, 690]], [[342, 690], [342, 624], [318, 556]], [[318, 556], [256, 552]]], [[[258, 566], [230, 604], [276, 634], [326, 662]], [[306, 568], [296, 596], [310, 622], [334, 652]]]],
-    [[[[512, 548], [558, 598]], [[558, 598], [506, 640], [424, 690]], [[424, 690], [430, 624], [456, 558]], [[456, 558], [512, 548]]], [[[508, 562], [538, 598], [494, 630], [440, 662]], [[466, 566], [476, 594], [460, 622], [436, 652]]]],
-    // popped collar
-    [[[[322, 428], [286, 448], [250, 498], [230, 552]], [[230, 552], [276, 556], [322, 580]], [[322, 580], [330, 510], [322, 428]]], [[[312, 444], [282, 470], [262, 506], [246, 540]], [[318, 470], [306, 500], [306, 530], [308, 560]]]],
-    [[[[450, 432], [488, 452], [520, 496], [540, 546]], [[540, 546], [494, 552], [452, 578]], [[452, 578], [444, 510], [450, 432]]], [[[460, 446], [488, 470], [508, 506], [524, 536]], [[454, 470], [466, 500], [466, 530], [466, 560]]]],
+export function torso(k: Inker, coat = BARE) {
+  const body: Outline = [
+    [[322, 410], [318, 470], [264, 500], [200, 522], [154, 572], [138, 650], [122, 720], [126, 812]],
+    [[126, 812], [650, 812]],
+    [[650, 812], [654, 740], [640, 660], [624, 586], [582, 534], [516, 506], [452, 476], [446, 410]],
+    [[446, 410], [322, 410]],
   ];
-  for (const [o, [a, b]] of parts) {
-    k.flat(o, BLUE, false);
-    k.black(...o);
-    // blue border line, then the shine
-    for (const run of o) k.stroke(run.map((p) => [p[0], p[1], 9] as Pt), { white: true });
-    for (const run of o) k.stroke(run.map((p) => [p[0], p[1], 5] as Pt));
-    k.strands(a!, b!, { n: 9, t0: 0.22, t1: 0.58, ragged: 0.14, white: true });
-  }
-  // zip teeth down both open edges
-  for (const edge of [[[322, 592], [335, 640], [337, 692]], [[449, 594], [437, 640], [435, 692]]] as Pt[][])
-    for (const [x, y] of curve(edge, false, 9)) k.stroke([[x - 4, y, 3.4], [x + 4, y, 3.4]], { white: true });
-  snap(k, 240, 604);
-  snap(k, 528, 598);
-}
+  k.flat(body, coat.main);
+  k.flat([[[318, 470], [264, 500], [200, 522], [154, 572], [138, 650], [122, 720], [126, 812]], [[126, 812], [176, 812]], [[176, 812], [164, 720], [180, 640], [198, 584], [250, 540], [318, 500], [318, 470]]], coat.shade);
 
-function arms(k: Inker) {
-  // the arm underneath: only its forearm shows, below the other one
-  const under: Outline = [[[650, 740], [648, 790], [630, 812]], [[630, 812], [300, 812]], [[300, 812], [420, 740], [560, 706]], [[560, 706], [650, 740]]];
+  // shadow of the jaw. The feathers are few and short, or they read as hair.
+  const under: Outline = [[[318, 384], [352, 410], [400, 430], [446, 410]], [[446, 410], [447, 466]], [[447, 466], [424, 482], [392, 480], [352, 462], [320, 432]], [[320, 432], [318, 384]]];
   k.flat(under, BLUE, false);
   k.black(...under);
-  k.strands([[610, 752], [520, 750], [430, 770]], [[606, 784], [520, 786], [430, 798]], { n: 6, t0: 0.12, t1: 0.7, ragged: 0.16, white: true });
+  k.feather([[328, 442], [352, 462], [384, 477]], { deg: 76, len: 26, n: 5, w: 8, vary: 0.35 });
+
+  // outside contours, the heaviest lines he has
+  k.stroke([[321, 430, 4], [318, 470, 7], [264, 500, 7], [200, 522, 8], [154, 572, 10], [138, 650, 9], [122, 720, 9], [126, 812, 9]]);
+  k.stroke([[446, 440, 4], [452, 476, 7], [516, 506, 7], [582, 534, 8], [624, 586, 10], [640, 660, 9], [654, 740, 9], [650, 812, 9]]);
+
+  // neck and collarbones
+  k.stroke([[350, 500, 0], [366, 530, 5], [380, 556, 6]]);
+  k.stroke([[438, 494, 0], [422, 526, 4.5], [406, 555, 6]]);
+  k.stroke([[380, 570, 5], [346, 556, 6.5], [302, 552, 5], [258, 530, 0]]);
+  k.stroke([[404, 569, 5], [440, 554, 6.5], [484, 546, 5], [524, 526, 0]]);
+  k.stroke([[386, 576, 0], [392, 583, 3.5], [398, 576, 0]]);
+
+  // shoulders meet the chest
+  k.stroke([[270, 526, 0], [244, 562, 5], [234, 606, 8], [238, 646, 4], [246, 664, 0]]);
+  k.stroke([[520, 522, 0], [542, 558, 5], [548, 598, 8], [536, 640, 5]]);
+  k.stroke([[206, 548, 0], [186, 586, 4], [184, 622, 0]]);
+  k.stroke([[592, 566, 0], [606, 592, 4], [608, 620, 0]]);
+  k.stroke([[176, 640, 0], [168, 672, 4], [178, 702, 0]]);
+
+  // chest
+  k.stroke([[392, 628, 0], [390, 642, 5], [391, 652, 5]]);
+  k.stroke([[391, 652, 5], [352, 666, 8], [300, 660, 8], [256, 628, 0]]);
+  k.stroke([[391, 652, 5], [428, 650, 8], [478, 628, 7], [520, 588, 0]]);
+
+  necklace(k);
+}
+
+/** On both cards, so you know who it is. */
+export function necklace(k: Inker) {
+  k.stroke([[319, 500, 2.8], [346, 562, 2.8], [386, 602, 2.8]]);
+  k.stroke([[450, 498, 2.8], [430, 560, 2.8], [392, 602, 2.8]]);
+  const bone: Outline = [[[374, 618], [364, 622], [358, 614], [364, 608], [359, 601], [367, 596], [375, 603], [403, 605], [412, 599], [419, 605], [413, 612], [418, 619], [410, 625], [402, 619]]];
+  k.flat(bone, YELLOW);
+  k.stroke(bone[0]!.map((p) => [p[0], p[1], 4] as Pt), { closed: true });
+}
+
+export function arms(k: Inker, coat = BARE) {
+  // the arm underneath: the bend of its elbow, then the shadow the top arm drops on it
+  k.stroke([[540, 716, 0], [580, 730, 6], [618, 722, 5], [640, 704, 0]]);
+  k.stroke([[596, 752, 0], [616, 772, 4], [622, 798, 0]]);
+  const cast: Outline = [[[540, 690], [430, 738], [310, 780], [200, 796]], [[200, 796], [300, 812], [400, 806]], [[400, 806], [484, 772], [540, 726], [540, 690]]];
+  k.flat(cast, BLUE, false);
+  k.black(...cast);
+  k.feather([[536, 722], [486, 766], [410, 800]], { deg: 48, len: 30, n: 9, w: 9, vary: 0.4 });
 
   // the arm on top
   const over: Outline = [
-    [[120, 720], [150, 676], [214, 676], [320, 678], [420, 654], [500, 624]],
-    [[500, 624], [516, 660], [524, 704]],
-    [[524, 704], [430, 746], [310, 786], [210, 800], [140, 786], [120, 720]],
+    [[118, 730], [140, 690], [196, 672], [270, 664], [340, 668], [420, 654], [504, 626]],
+    [[504, 626], [518, 660], [526, 704]],
+    [[526, 704], [430, 742], [320, 780], [216, 798], [142, 788], [118, 730]],
   ];
-  k.flat(over, BLUE, false);
-  k.black(...over);
-  k.stroke([[128, 716, 0], [156, 684, 4], [214, 684, 5], [320, 686, 5], [420, 662, 5], [496, 634, 4]], { white: true });
-  k.stroke([[516, 700, 4], [430, 737, 4.5], [310, 777, 5], [210, 790, 4], [150, 780, 0]], { white: true });
-  k.strands([[236, 702], [330, 702], [424, 678], [494, 650]], [[236, 738], [330, 734], [430, 708], [506, 682]], { n: 8, t0: 0.08, t1: 0.42, ragged: 0.12, white: true });
-  k.strands([[236, 702], [330, 702], [424, 678], [494, 650]], [[236, 738], [330, 734], [430, 708], [506, 682]], { n: 8, t0: 0.6, t1: 0.88, ragged: 0.1, white: true });
-  // creases that fan out of the elbow
-  k.stroke([[150, 716, 0], [176, 728, 7], [222, 726, 0]], { white: true });
-  k.stroke([[146, 744, 0], [180, 752, 7], [232, 760, 0]], { white: true });
-  k.stroke([[166, 696, 0], [194, 706, 5], [226, 704, 0]], { white: true });
-  // cuff zip
-  k.stroke([[462, 652, 3], [470, 684, 3], [476, 716, 3]], { white: true });
+  k.flat(over, coat.main);
+  k.flat([[[118, 730], [150, 748], [220, 754], [320, 740], [430, 710]], [[430, 710], [430, 742], [320, 780], [216, 798], [142, 788], [118, 730]]], coat.shade);
+  k.stroke([[158, 684, 0], [196, 673, 6], [270, 664, 7], [340, 668, 7], [420, 654, 7], [504, 626, 6]]);
+  k.stroke([[526, 704, 6], [430, 742, 8], [320, 780, 9], [216, 798, 9], [142, 788, 9], [120, 736, 9], [124, 704, 5]]);
+  // muscle and elbow
+  k.stroke([[190, 700, 0], [250, 694, 5], [320, 702, 5], [380, 698, 0]]);
+  k.stroke([[232, 722, 0], [290, 726, 4], [350, 716, 0]]);
+  k.stroke([[142, 738, 0], [154, 756, 5], [180, 766, 0]]);
+  k.stroke([[150, 716, 0], [168, 726, 3.5], [186, 726, 0]]);
 
-  hand(k);
+  // fur from the wrist to the middle of the forearm
+  const fur: Outline = [[[404, 654], [450, 642], [506, 622]], [[506, 622], [520, 660], [530, 706]], [[530, 706], [480, 728], [424, 748]], [[424, 748], [408, 700], [404, 654]]];
+  k.flat(fur, BLUE, false);
+  k.black(...fur);
+  k.feather([[408, 660], [408, 700], [424, 738]], { deg: 166, len: 52, n: 9, w: 11, vary: 0.45, fan: -16 });
+  k.feather([[430, 740], [480, 722], [522, 704]], { deg: 128, len: 24, n: 7, w: 9, vary: 0.4 });
+  k.feather([[424, 654], [470, 640], [502, 628]], { deg: 206, len: 20, n: 5, w: 8, vary: 0.4 });
+  k.strands([[500, 640], [450, 658], [396, 672]], [[510, 676], [460, 696], [404, 706]], { n: 8, t0: 0.12, t1: 0.66, ragged: 0.16, white: true });
+  k.strands([[514, 690], [470, 708], [424, 726]], [[518, 700], [474, 720], [430, 738]], { n: 3, t0: 0.1, t1: 0.6, ragged: 0.16, white: true });
+
+  hand(k, coat);
 }
 
-function hand(k: Inker) {
+function hand(k: Inker, coat: Coat) {
   k.within((both) => {
     both((c) => {
       c.translate(524, 662);
@@ -308,18 +302,19 @@ function hand(k: Inker) {
     const fingers: [y: number, len: number][] = [[27, 40], [11, 52], [-5, 56], [-21, 48]];
     for (const [y, len] of fingers) {
       const x = 34 + len;
-      const claw: Outline = [[[x - 6, y - 7], [x + 10, y - 5], [x + 24, y + 6]], [[x + 24, y + 6], [x + 8, y + 7], [x - 6, y + 6]], [[x - 6, y + 6], [x - 6, y - 7]]];
+      const cl = 24 * coat.claws;
+      const claw: Outline = [[[x - 6, y - 7], [x + cl * 0.42, y - 5], [x + cl, y + 6]], [[x + cl, y + 6], [x + cl * 0.35, y + 7], [x - 6, y + 6]], [[x - 6, y + 6], [x - 6, y - 7]]];
       k.flat(claw, PAPER);
-      k.stroke([[x - 6, y - 7, 3], [x + 10, y - 5, 4], [x + 25, y + 6, 0]]);
-      k.stroke([[x + 25, y + 6, 0], [x + 8, y + 7, 4], [x - 6, y + 6, 3]]);
+      k.stroke([[x - 6, y - 7, 3], [x + cl * 0.42, y - 5, 4], [x + cl + 1, y + 6, 0]]);
+      k.stroke([[x + cl + 1, y + 6, 0], [x + cl * 0.35, y + 7, 4], [x - 6, y + 6, 3]]);
       const f: Outline = [[[26, y - 9], [50, y - 10], [x - 8, y - 9], [x + 1, y - 2], [x - 4, y + 7], [50, y + 9], [26, y + 9]], [[26, y + 9], [26, y - 9]]];
-      k.flat(f, SKIN);
+      k.flat(f, coat.main);
       k.stroke([[28, y - 9, 3], [50, y - 10, 4.5], [x - 8, y - 9, 5], [x + 1, y - 2, 4.5], [x - 4, y + 7, 5], [50, y + 9, 4.5], [28, y + 9, 3]]);
       k.stroke([[34 + len * 0.52, y - 5, 0], [36 + len * 0.52, y, 2.4], [34 + len * 0.52, y + 5, 0]]);
       k.feather([[34, y - 4], [34, y + 5]], { deg: 0, len: 15, n: 3, w: 3 });
     }
     const back: Outline = [[[-18, -32], [10, -36], [32, -31]], [[32, -31], [38, 0], [34, 36]], [[34, 36], [10, 38], [-16, 32]], [[-16, 32], [-18, -32]]];
-    k.flat(back, SKIN);
+    k.flat(back, coat.main);
     k.stroke([[-18, -32, 4], [10, -36, 5], [34, -30, 4]]);
     k.stroke([[34, 36, 4], [10, 38, 5], [-16, 32, 4]]);
     // fur, thick at the wrist
@@ -333,11 +328,11 @@ function hand(k: Inker) {
 
 // ---------------------------------------------------------------------------
 
-export const taongLobo: Card = {
-  id: "taong-lobo",
-  name: "Taong Lobo",
-  alt: "A worn retro comic trading card, number 15: Taong Lobo, a werewolf in a black leather jacket with spiky blue-black hair, pointed ears and furry sideburns, arms crossed and grinning with fangs, a full moon behind him and in his sunglasses. He says: Awoo.",
-  crops: { face: [262, 258, 220], tint: [284, 368, 84], cyan: [370, 560, 84], line: [352, 283, 84], solid: [500, 292, 110], overprint: [100, 590, 220] },
+export const vela: Card = {
+  id: "vela",
+  name: "Vela",
+  alt: "A worn retro comic trading card, number 15: Vela, a werewolf bare-chested with a bone necklace, with spiky blue-black hair, pointed ears, half-shut yellow eyes and one furry forearm, arms crossed and grinning with fangs, a full moon behind him. He says: Awoo.",
+  crops: { face: [262, 235, 220], tint: [284, 340, 84], cyan: [345, 110, 84], line: [372, 235, 84], solid: [500, 292, 110], overprint: [100, 590, 220] },
   draw(k) {
     k.flat(PANEL, NIGHT);
     moon(k);
@@ -361,8 +356,8 @@ export const taongLobo: Card = {
           fn();
         });
       tilt(() => (hairBack(k), ears(k)));
-      neck(k);
-      jacket(k);
+      torso(k);
+      arms(k);
       tilt(() => (face(k), hairFront(k)));
     });
     bubble(k, [
@@ -371,6 +366,6 @@ export const taongLobo: Card = {
       [[262, 180], [246, 162], [236, 140]],
     ], [["AWOO.", 158, 99, 30]]);
     number(k, "15");
-    title(k, "TAONG LOBO", RED, YELLOW);
+    title(k, "VELA", RED, YELLOW);
   },
 };

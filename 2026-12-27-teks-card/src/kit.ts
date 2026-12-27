@@ -174,7 +174,10 @@ export function bubble(k: Inker, o: Outline, lines: [string, number, number, num
 export function title(k: Inker, text: string, panel: Ink, fill: Ink) {
   k.flat(box(52, TITLE_Y, 646, 948 - TITLE_Y), panel);
   k.key.font = k.flats.font = FONT;
-  const sx = 0.86, gap = 4;
+  // A short name gets bigger letters, so it still fills the panel.
+  const natural = [...text].reduce((w, ch) => w + (ch === " " ? 20 : k.key.measureText(ch).width * 0.86 + 4), 0);
+  const big = Math.min(1.5, Math.max(1, 400 / natural)), tall = 1 + (big - 1) * 0.55;
+  const sx = 0.86 * big, gap = 4 + 26 * (big - 1);
   const widths = [...text].map((ch) => (ch === " " ? 20 : k.key.measureText(ch).width * sx + gap));
   const total = widths.reduce((a, b) => a + b, -gap);
   // Three passes over the word, so a letter's drop never covers its neighbour.
@@ -184,9 +187,9 @@ export function title(k: Inker, text: string, panel: Ink, fill: Ink) {
       const cx = x + widths[i]! / 2, u = (cx - 375) / (total / 2);
       k.within((both) => {
         both((c) => {
-          c.translate(cx, 906 - 9 * (1 - u * u)); // a slight arch
+          c.translate(cx, 906 + 32 * (tall - 1) - 9 * (1 - u * u)); // a slight arch
           c.rotate(u * 0.035 + [0.02, -0.03, 0.01, -0.015][i % 4]!);
-          c.scale(sx, 1.12 + 0.05 * (i % 2));
+          c.scale(sx, (1.12 + 0.05 * (i % 2)) * tall);
           c.textAlign = "center";
         });
         fn(ch, both);
@@ -195,7 +198,7 @@ export function title(k: Inker, text: string, panel: Ink, fill: Ink) {
     });
   };
   each((ch) => {
-    k.key.lineWidth = 15;
+    k.key.lineWidth = 15 / tall;
     for (let d = 0; d <= 9; d += 1.5) k.key.strokeText(ch, d * 0.8, d), k.key.fillText(ch, d * 0.8, d);
   });
   each((ch) => {
