@@ -1,0 +1,267 @@
+# 2026-12-27 · Teks Card
+
+A retro comic trading card, drawn and printed in code. The character is
+original: **Super Bagyo**, a typhoon hero in a yellow raincoat, shouting
+"Walang pasok!" (*no school today!*), on card number 5 because Signal No. 5 is
+the strongest typhoon warning in the Philippines. There are no image files.
+Canvas 2D inks the drawing with a pressure-sensitive brush, and WebGL2 shaders
+print it: four ink plates, tint dots, plates that don't quite line up, ink
+that creeps into the paper, and years in somebody's pocket.
+
+![Super Bagyo, a retro comic card](./preview.png)
+
+```sh
+bun install
+bun run dev      # http://localhost:3000
+bun run build    # static build in dist/
+```
+
+**Click the card** to print it again, one plate at a time. <kbd>L</kbd> picks
+up a printer's loupe that shows the dots. <kbd>P</kbd> opens the pipeline
+(click a node to mute that stage) and <kbd>H</kbd> toggles the controls.
+
+URL switches: `?mute=screen,register` turns stages off (`key`, `flats`,
+`screen`, `register`, `spread`, `grain`, `paper`, `wear`, `light`),
+`?plates=ym` prints only those plates, `?at=0.9` freezes the print run at that
+second, `?loupe=0.6,0.43` and `?tilt=0.2,-0.1` pin the loupe and the tilt, and
+`?ui=0&still=1` draws one clean frame for screenshots.
+
+## What art style is this?
+
+**Retro comic-book ink art on a Filipino *teks* card.** Three things stacked on
+top of each other:
+
+1. **The drawing** is mid-century American comic inking (romance and hero
+   comics, roughly the 1950s to the 1970s): brush lines that swell and taper,
+   big solid blacks, *feathering* where black fades out, and black hair shown
+   as black with blue shine.
+2. **The colour** is old four-colour printing: a handful of flat inks, tints
+   made of tiny dots (Ben Day dots), and a slightly wrong alignment.
+3. **The format** is *teks*: small Filipino game cards with a numbered comic
+   panel and dialogue, [often numbered to show the series](https://philstar.com/arts-and-culture/2024/02/17/2334098/shoeboxes-and-plastic-containers-remembering-filipino-teks).
+   Hence the circled number, the name panel and the speech bubble.
+
+Search terms that find more of it: *Silver Age comic inking*, *spotting
+blacks*, *feathering*, *Ben Day dots*, *teks cards*.
+
+## Observe
+
+**Reference:** four screenshots of cards J. Law collected (*Ghost Fighter*,
+*Las Vegas Mowdelz*, *Trese*, *Mula sa Puso*), photographed on a loud 80s paper
+collage. *(They aren't saved in this public repo, because they're somebody's
+artwork and the source isn't confirmed. They may be from
+[Project Teks](https://philstarlife.com/geeky/224544-project-teks-profile-artist)
+by Bijan Gorospe. That's a guess, so add the link here once it's known.)*
+
+| # | What I noticed | Why it looks good | Recreated by |
+| --- | --- | --- | --- |
+| 1 | No line has one thickness. Each **swells in the middle and tapers** to a point. | It records a hand pressing on a brush. An even line reads as a vector icon. | [The brush](#the-brush-pressure-at-every-point) |
+| 2 | Shadows are **solid black shapes**, with no grey. Under the chin, inside the collar and down a sleeve, they end in a **row of spikes**. | The blacks give weight and pull the eye to the face. The spikes make a gradient out of pure black. | [Blacks and feathering](#blacks-feathering-and-hair) |
+| 3 | Black hair is **black with jagged blue islands**. | The blue says "shiny and black" in a medium that has no dark greys. | [Hair](#blacks-feathering-and-hair) |
+| 4 | Only about **six colours**, all flat: red, yellow, blue, green, skin, cream. The same ones on every card. | A tiny palette makes unrelated cards look like a set. | [Flats as ink recipes](#flats-ink-recipes-instead-of-rgb) |
+| 5 | Up close, the skin is **a grid of dots**. The solid red isn't. | It's the fingerprint of cheap printing, and it gives skin a texture without shading it. | [Tint dots](#tint-dots) |
+| 6 | Colour **slips past its outline** by a hair, and pale slivers show. | A mistake no computer makes, so it reads as a machine from before computers. | [Misregistration](#misregistration) |
+| 7 | Line edges are **a bit furry**, and tight corners fill in. | Ink soaked into board. Razor-sharp edges are what give a digital fake away. | [Ink spread](#ink-spread-blur-then-threshold) |
+| 8 | Flat areas aren't flat: **faint blotches and pale specks**. Even the black is dusty. | It shows the paper under the ink. | [Ink on rough board](#ink-on-rough-board) |
+| 9 | The "white" is **warm cream**, and every colour leans toward it. | Inks are see-through, so the paper tints everything. That's why the palette sits together. | [Overprint](#paper-and-overprint) |
+| 10 | Rounded corners, a yellowed rim, a crease, a soft shadow, and never quite straight. | It stops being a picture and becomes a thing somebody owned. | [Wear](#wear), [light](#the-card-in-the-light) |
+
+**Stage strip.** The same crop with the stages switched on one at a time
+(misregistration is turned up a little so it's easy to see):
+
+![Stages](./stages.jpg)
+
+**The print run.** What the card looks like after each plate, in press order
+(`?plates=ym` shows any step):
+
+![Yellow, then magenta, cyan and black](./proof.jpg)
+
+## The layout
+
+Everything sits in card units, 750 × 1000, so the numbers below are the recipe
+for another card in the set:
+
+- A **cream margin** of 52 units, then a hand-ruled black frame 8 units thick.
+- One **flat background colour**, with clusters of speed lines growing in from
+  the frame. Here they all slant the same way, because it's rain.
+- The figure from the **waist up**, a little left of centre, cropped by the
+  name panel. The head and hair take up about 40% of the picture's height.
+- A **number in a circle**, top right, radius 50.
+- A **name panel** across the bottom 15%, in a second flat colour, with chunky
+  outlined letters.
+- Optional extras in the empty corner: a **speech bubble** or a name tag. The
+  bubble's lettering is blue, not black, so it doesn't fight the line art.
+
+## The drawing
+
+`src/ink.ts` is a small inking engine and `src/art.ts` is the drawing. Two
+canvases are painted together, like the two pieces of artwork a comic publisher
+sent to the printer: the **key** (black line art) and the **flats** (colour).
+
+### The brush: pressure at every point
+
+A stroke is a list of `[x, y, width]`. A centripetal Catmull-Rom spline runs
+through the points, and the width is interpolated along with the position, so
+the third number is how hard the brush presses there:
+
+```ts
+// upper eyelid of the near eye: enters thin, presses hard over the iris, leaves thin
+k.stroke([[325, 303, 0], [338, 311, 5], [350, 301, 8.5], [368, 295, 9], [384, 301, 6], [393, 315, 2.5]]);
+```
+
+The stroke is drawn as a filled polygon with a slow wobble in its width. The
+rule that makes a face work: **outside contours 5 to 9 units, features 2 to 4,
+wrinkles under 2.5**, and nearly every stroke ends at 0.
+
+### Blacks, feathering and hair
+
+- **Spotted blacks** are plain filled shapes. They go where light can't get:
+  under the jaw, behind the neck, below the collar, inside the cuff.
+- **`feather()`** walks along the edge of a black and drops tapered strokes off
+  it, longest in the middle of the run, all with a little jitter.
+- **Hair** works backwards. Each lock is a solid black shape, and `strands()`
+  scratches thin tapered strokes *out* of it, following the flow between the
+  lock's two edges. The blue flat underneath shows through as the shine. The
+  strands start and stop at slightly different places, which gives the jagged
+  ends. Every lock shines at the same distance from the head, so it reads as
+  one light.
+
+### Flats: ink recipes instead of RGB
+
+Comic colourists didn't choose colours. They wrote **ink percentages** on a
+guide, from [a chart of 64](https://legionofandy.com/2021/04/06/ben-day-dots-part-9-1950s-to-1980s/):
+yellow, magenta and cyan, each at 0, 25, 50 or 100%. The flats canvas does the
+same thing. Its red, green and blue channels hold cyan, magenta and yellow
+coverage, never a screen colour:
+
+| Colour | C | M | Y |
+| --- | --- | --- | --- |
+| Red (background) | 0 | 100 | 100 |
+| Yellow (raincoat) | 0 | 0 | 100 |
+| Blue (hair, panel) | 100 | 25 | 0 |
+| Green (umbrella) | 100 | 0 | 100 |
+| Skin | 0 | 25 | 50 |
+| Lips | 0 | 60 | 60 |
+| Shadow on white cloth | 25 | 0 | 0 |
+
+The key canvas goes in the alpha channel, so the whole artwork reaches the GPU
+as **one CMYK texture**.
+
+## The shader process
+
+`src/shaders.glsl.ts` has four programs. The expensive ones run only when
+something changes, and just the last one runs every frame:
+
+```
+STOCK   once        noise tile: paper tooth, blotches, fibres, specks
+SPREAD  on change   artwork ──blur x──blur y──> soft plates
+PRESS   on change   artwork + soft plates + stock ──> printed card (rgb + height)
+SCENE   every frame printed card ──> tilt, light, shadow, table
+```
+
+`PRESS` does the printing, in this order, for every pixel.
+
+### Misregistration
+
+Each colour plate looks up the artwork at its own slightly shifted and turned
+position. Black doesn't move, because it's what the eye lines the others up
+against.
+
+```glsl
+vec2 q = rot(turn) * (p - CARD * .5) + CARD * .5 - shift * uRegister;
+```
+
+The default shift is 1 to 2 units. The outlines are 5 to 9 units wide and hide
+most of it, so it only shows where colour has no outline: the lips, the typhoon
+on her shirt, the blue lettering.
+
+### Tint dots
+
+A press can print ink or no ink, not 25% ink, so a tint is a grid of dots that
+cover 25% of the area. A dot of radius `r` in a cell of size 1 covers `π r²`:
+
+```glsl
+r   = sqrt(coverage / PI);
+ink = smoothstep(r + aa, r - aa, length(fract(uv) - .5));
+```
+
+Past 50%, dots would start to touch, so it flips and prints the *holes*
+instead. Three details matter:
+
+- **Every plate has its own angle** (yellow 0°, magenta 45°, cyan 75°), or the
+  grids would beat against each other. Magenta gets 45°, where the eye notices
+  a grid least, because black has no dots here.
+- **Dots are softened** by mixing 42% of the plain tint back in. Light scatters
+  sideways inside paper, so a printed dot never looks as hard as the plate.
+- **Dots that would be too small for the screen fade to the average**, so there
+  is no moiré on a small card.
+
+### Ink spread: blur, then threshold
+
+A blur alone looks out of focus. Blur the line art and then cut it at a fixed
+level, and you get sharp edges again, but with rounded corners and filled
+crotches, which is what wet ink does:
+
+```glsl
+float cut = .5 - .16 * spread + (tooth - .5) * .24 * spread;
+K = smoothstep(cut - aa, cut + aa, blurredKey);
+```
+
+Lowering the cut below 0.5 makes the lines gain weight, so fine ones survive.
+Adding the paper's tooth to it makes the edge follow the bumps in the board.
+
+### Ink on rough board
+
+The stock texture thins the ink in two ways: slow **blotches** where the board
+drank more, and small **bare specks** where the ink never reached the bottom of
+a pit. Black gets less of both, which leaves it dusty but still black.
+
+### Paper and overprint
+
+The colour model is one line per ink. Inks are transparent, so each one
+multiplies what is under it:
+
+```glsl
+vec3 col = PAPER;                      // warm cream, not white
+col *= mix(vec3(1.), INK_Y, lay.z);    // yellow
+col *= mix(vec3(1.), INK_M, lay.y);    // magenta over yellow = red
+col *= mix(vec3(1.), INK_C, lay.x);    // cyan over yellow = green
+col = mix(col, col * INK_K + .02, layK); // black goes on last
+```
+
+The three ink colours were worked out from the references by measuring red,
+yellow, green and blue, and dividing out the paper.
+
+### Wear
+
+A signed distance to the card's edge drives a yellowed rim and rubbed corners.
+Scuffs are stretched noise, and the crease is the distance to a line across one
+corner. All of them do the same thing: they lift the ink off, before it's
+multiplied, so what shows is paper and not white paint.
+
+### The card in the light
+
+`PRESS` also writes a height into alpha (paper tooth, a bead of ink, the
+crease). `SCENE` intersects each pixel's ray with the tilted card, turns that
+height into a normal, and adds a weak diffuse and an even weaker sheen, because
+the board is uncoated. The shadow is the card's rounded-rectangle distance
+field, blurred, and it moves away as the card lifts.
+
+The **loupe** isn't a zoomed picture. It runs `PRESS` again on the small area
+under the glass, so the dots stay sharp.
+
+## Make another card
+
+1. Pick one flat background and one panel colour from the table above.
+2. In `src/art.ts`, draw back to front: hair behind, body, face, hair in front,
+   props. Each shape is `flat()` (colour, and it clears the lines behind it)
+   followed by its strokes.
+3. Put in the blacks before any detail. If it reads as a black and white
+   drawing (`?mute=flats`), it will read in colour.
+4. Leave the shader alone. The print makes different drawings look like a set.
+
+## Phone
+
+The card fits an upright phone, tilting the phone tilts the card, and a tap
+prints it again. With the loupe on, a finger drags it. The pipeline and
+controls are behind the usual **Pipeline / Controls** dock (`src/mobile.ts`).

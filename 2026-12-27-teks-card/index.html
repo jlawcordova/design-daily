@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Teks Card · design-daily 2026-12-27</title>
+    <link rel="stylesheet" href="./src/fonts.css" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <link rel="stylesheet" href="./src/mobile.css" />
+  </head>
+  <body>
+    <canvas id="stage" role="img" aria-label="A worn retro comic trading card, number 5: Super Bagyo, a grinning woman in a yellow raincoat with wind-blown blue-black hair and a closed umbrella over her shoulder, shouting Walang pasok!"></canvas>
+
+    <p class="credit">Design Daily · 2026-12-27 · <b>Teks Card</b><span class="credit-hint"> · click the card to print it again · <kbd>L</kbd> for the loupe</span></p>
+
+    <aside class="pipeline" id="pipeline" aria-label="Print pipeline" hidden></aside>
+    <button class="pipeline-tab" id="pipeline-tab" type="button">Pipeline <kbd>P</kbd></button>
+
+    <form class="panel" id="panel" onsubmit="return false">
+      <p class="panel__title">Print shop <kbd>H</kbd> hides</p>
+      <div class="buttons">
+        <button type="button" id="reprint">Print again</button>
+        <button type="button" id="loupe" aria-pressed="false">Loupe</button>
+      </div>
+      <label class="range">Dot size <output data-for="pitch"></output>
+        <input type="range" name="pitch" min="3" max="16" step="0.1" value="4.2" /></label>
+      <label class="range">Misregistration <output data-for="register"></output>
+        <input type="range" name="register" min="0" max="5" step="0.05" value="1" /></label>
+      <label class="range">Ink spread <output data-for="spread"></output>
+        <input type="range" name="spread" min="0" max="3" step="0.05" value="1" /></label>
+      <label class="range">Ink grain <output data-for="grain"></output>
+        <input type="range" name="grain" min="0" max="2" step="0.05" value="1" /></label>
+      <label class="range">Wear <output data-for="wear"></output>
+        <input type="range" name="wear" min="0" max="2" step="0.05" value="1" /></label>
+      <fieldset class="plates">
+        <legend>Plates</legend>
+        <label><input type="checkbox" name="plate" value="y" checked /> Yellow</label>
+        <label><input type="checkbox" name="plate" value="m" checked /> Magenta</label>
+        <label><input type="checkbox" name="plate" value="c" checked /> Cyan</label>
+        <label><input type="checkbox" name="plate" value="k" checked /> Black</label>
+      </fieldset>
+    </form>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
