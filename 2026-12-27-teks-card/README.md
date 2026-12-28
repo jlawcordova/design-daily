@@ -363,7 +363,7 @@ the good mood, not the face, so he's a character and not a portrait.
 
 The first version had contours of 8 to 11 units, big black shapes for shade and
 mitten hands. J. Law circled what was wrong and the matching spots on a
-reference card, and measuring those spots gave the rules for this one:
+reference card, and studying those spots gave the rules for this one:
 
 - **Thin contours.** The reference's outlines are about 4 units on this scale.
   Chef's are 3.5 to 5.5, and details inside a shape are 1.3 to 2.
