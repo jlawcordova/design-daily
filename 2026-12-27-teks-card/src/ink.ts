@@ -251,6 +251,48 @@ export class Inker {
   }
 
   /**
+   * A dry brush dragged along a curve: a handful of thin strokes side by side,
+   * each starting and stopping somewhere else. They merge in the middle and
+   * split at the ends. Cloth folds, tendons, the shadow in a cheek.
+   */
+  drybrush(pts: readonly Pt[], o: { n?: number; w?: number; gap?: number; rag?: number; lean?: number } = {}) {
+    const line = curve(pts);
+    const { n = 5, w = 1.7, gap = w * 1.75, rag = 0.3, lean = 0 } = o;
+    for (let i = 0; i < n; i++) {
+      const s = i - (n - 1) / 2, side = Math.abs(s) / Math.max(1, n / 2);
+      const from = Math.max(0, rnd() * rag + side * rag * 0.5 + s * lean), to = Math.min(1, 1 - rnd() * rag - side * rag * 0.5 + s * lean);
+      if (to - from < 0.08) continue;
+      const off = s * gap + jitter(gap * 0.3), press = w * (0.7 + rnd() * 0.6);
+      const steps = 7;
+      this.stroke(
+        Array.from({ length: steps + 1 }, (_, j) => {
+          const e = j / steps, [x, y, , a] = along(line, lerp(from, to, e));
+          return [x - Math.sin(a) * off, y + Math.cos(a) * off, press * Math.sin(Math.PI * e) ** 0.7] as const;
+        }),
+        { rough: 0.05 },
+      );
+    }
+  }
+
+  /**
+   * Hair with one band of light. Black strokes grow in from both ends of the
+   * hair, `a` and `b`, and stop short of each other. What's left between their
+   * tips is the shine, so its edge is made of hairs.
+   */
+  comb(a: readonly Pt[], b: readonly Pt[], o: { n: number; dark: [number, number]; jag?: number; w?: number }) {
+    const A = curve(a), B = curve(b);
+    const { n, dark: [t0, t1], jag = 0.12 } = o;
+    for (let i = 0; i < n; i++) {
+      const s = (i + jitter(0.3)) / (n - 1), p = along(A, s), q = along(B, s);
+      const w = (o.w ?? 4) * (0.8 + rnd() * 0.5);
+      const at = (t: number, press: number): Pt => [lerp(p[0], q[0], t), lerp(p[1], q[1], t), press];
+      const hi = t0 + jitter(jag), lo = t1 + jitter(jag);
+      this.stroke([at(-0.02, w), at(hi * 0.6, w * 0.9), at(hi, 0)], { rough: 0.04 });
+      this.stroke([at(1.02, w), at(1 - (1 - lo) * 0.6, w * 0.9), at(lo, 0)], { rough: 0.04 });
+    }
+  }
+
+  /**
    * Strands that flow between two guide curves. `t0..t1` is the stretch of the
    * guides they cover, ragged at both ends. With `white`, they are scratched
    * out of a black mass, and the flat colour underneath becomes the shine.

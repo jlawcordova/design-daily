@@ -170,15 +170,17 @@ stockProg.use();
 draw();
 stock.done();
 
-const spreadA = target(gl, aw >> 1, ah >> 1), spreadB = target(gl, aw >> 1, ah >> 1);
+const spreadA = target(gl, aw, ah), spreadB = target(gl, aw, ah);
 let sheet: Target; // the printed card
 let blank: Target; // and its back
 const lensRT = target(gl, 440, 440);
 
+// Card by card: a loaded brush bleeds more than a pen does.
+const creep = () => set.spread * (card.creep ?? 1);
 function runSpread() {
   spreadProg.use();
   // blur radius in card units grows with the slider
-  const r = 0.42 * Math.max(0.4, set.spread);
+  const r = 0.42 * Math.max(0.4, creep());
   spreadA.bind();
   spreadProg.tex("uSrc", 0, art);
   spreadProg.f2("uStep", r / CARD.w, 0);
@@ -203,7 +205,7 @@ function press(t: { bind: () => void }, crop: Rect, unitsPerPx: number, stages: 
   pressProg.f4("uInked", inked[0]!, inked[1]!, inked[2]!, inked[3]!);
   pressProg.f1("uPitch", set.pitch);
   pressProg.f1("uRegister", set.register);
-  pressProg.f1("uSpreadAmt", set.spread);
+  pressProg.f1("uSpreadAmt", creep());
   pressProg.f1("uGrain", set.grain);
   pressProg.f1("uWear", set.wear);
   draw();

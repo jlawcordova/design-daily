@@ -12,6 +12,8 @@ export type Card = {
   alt: string;
   /** Good places to look at it closely, for the pipeline thumbnails. */
   crops: { face: Crop; tint: Crop; cyan: Crop; line: Crop; solid: Crop; overprint: Crop };
+  /** How far the ink creeps, as a share of the slider. Pen lines need less, or a bundle fills in to a blot. */
+  creep?: number;
   draw: (k: Inker) => void;
 };
 export type Crop = [x: number, y: number, w: number];
@@ -84,7 +86,7 @@ export function rule(k: Inker, pts: Pt[], w = 7) {
 }
 
 /** Speed lines at the frame, all slanted the way the rain is blowing. */
-export function rain(k: Inker, x: number, y: number, o: { n: number; len: number; dx: number; dy: number; deg?: number; flip?: boolean }) {
+export function rain(k: Inker, x: number, y: number, o: { n: number; len: number; dx: number; dy: number; deg?: number; flip?: boolean; w?: number }) {
   const a = ((o.deg ?? 122) * Math.PI) / 180;
   const dir = o.flip ? -1 : 1;
   for (let i = 0; i < o.n; i++) {
@@ -92,7 +94,7 @@ export function rain(k: Inker, x: number, y: number, o: { n: number; len: number
     const len = o.len * (0.4 + 0.6 * Math.sin(Math.PI * (0.1 + 0.8 * s))) * (0.75 + rnd() * 0.5);
     const px = x + o.dx * i + (rnd() - 0.5) * 3, py = y + o.dy * i + (rnd() - 0.5) * 3;
     const ex = px + Math.cos(a) * len * dir, ey = py + Math.sin(a) * len * dir;
-    const w = 4 + rnd() * 2.5;
+    const w = (o.w ?? 4) + rnd() * 2.5;
     k.stroke([[px, py, w], [(px + ex) / 2, (py + ey) / 2, w * 0.8], [ex, ey, 0]]);
   }
 }
@@ -125,10 +127,10 @@ const DIGITS: Record<string, { w: number; s: [number, number][][] }> = {
   5: { w: 38, s: [[[20, -26], [-10, -25]], [[-10, -25], [-14, -3]], [[-14, -3], [1, -9], [17, 1], [17, 19], [2, 28], [-17, 22]]] },
 };
 
-export function number(k: Inker, text: string) {
+export function number(k: Inker, text: string, line = 6.5) {
   const ring = circle(626, 124, 50);
   k.flat(ring, PAPER);
-  k.stroke(ring[0]!.map((p) => [p[0], p[1], 6.5] as Pt), { closed: true });
+  k.stroke(ring[0]!.map((p) => [p[0], p[1], line] as Pt), { closed: true });
   const s = text.length > 1 ? 0.86 : 1, gap = 10;
   const total = [...text].reduce((n, d) => n + DIGITS[d]!.w + gap, -gap) * s;
   let x = 626 - total / 2;
@@ -176,9 +178,9 @@ export function letters(k: Inker, text: string, cx: number, y: number, size: num
 }
 
 /** A speech bubble: its outline, and one or more lines of [text, centre x, top, size]. */
-export function bubble(k: Inker, o: Outline, lines: [string, number, number, number][]) {
+export function bubble(k: Inker, o: Outline, lines: [string, number, number, number][], line = 5.5) {
   k.flat(o, PAPER);
-  for (const run of o) k.stroke(run.map((p) => [p[0], p[1], 5.5] as Pt));
+  for (const run of o) k.stroke(run.map((p) => [p[0], p[1], line] as Pt));
   for (const [text, x, y, size] of lines) letters(k, text, x, y, size, size * 0.163, BLUE);
 }
 

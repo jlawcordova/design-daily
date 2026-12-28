@@ -14,8 +14,8 @@ original:
   holding up a bending barbell with one hand. "Isa pa!" is *one more!*, and a 1
   and a 0 are a bar and a plate.
 - **No. 8, Zumba**: a green snake who dances. He's counting himself in.
-- **No. 86, Chef**: a cheerful cook in a dark denim jacket, holding a rice paddle
-  like a sword. In kitchen slang, "86" means a dish has run out, and "Ubos na!"
+- **No. 86, Chef**: a cheerful cook in a denim jacket, holding a rice paddle like a
+  sword. In kitchen slang, "86" means a dish has run out, and "Ubos na!"
   is *all gone!*
 
 There are no image files. Canvas 2D inks the drawing with a pressure-sensitive
@@ -130,7 +130,8 @@ k.stroke([[325, 303, 0], [338, 311, 5], [350, 301, 8.5], [368, 295, 9], [384, 30
 
 The stroke is drawn as a filled polygon with a slow wobble in its width. The
 rule that makes a face work: **outside contours 5 to 9 units, features 2 to 4,
-wrinkles under 2.5**, and nearly every stroke ends at 0.
+wrinkles under 2.5**, and nearly every stroke ends at 0. Chef uses
+[thinner ones](#drawing-with-a-pen-chef).
 
 ### Blacks, feathering and hair
 
@@ -166,10 +167,8 @@ coverage, never a screen colour:
 | Pink rays | 0 | 50 / 100 | 25 / 50 |
 | Shine on spandex | 50 | 0 | 0 |
 | Snake | 50 | 0 | 100 |
-| Orange (disco, stage, wood, thread) | 0 | 50 | 100 |
-| Dark denim | 100 | 50 | 50 |
-| Pale denim | 50 | 25 | 0 |
-| Kitchen tiles | 50 / 25 | 0 | 25 |
+| Orange (disco, stage, wood) | 0 | 50 | 100 |
+| Chef's hair, with no dots | 100 | 0 | 0 |
 | Skin | 0 | 25 | 50 |
 | Lips | 0 | 60 | 60 |
 | Shadow on white cloth | 25 | 0 | 0 |
@@ -355,25 +354,35 @@ one is full body, one-handed and bulky.
 - **Finish the joke in the layout.** He counts "5, 6, 7..." and the number in the
   corner is the 8.
 
-## Drawing cloth and a costume: Chef
+## Drawing with a pen: Chef
 
 ![Chef: line art, ink recipes, printed](./chef.jpg)
 
 J. Law sent a photo of a chef as a starting point. The card keeps the outfit and
 the good mood, not the face, so he's a character and not a portrait.
 
-- **Borrow the costume, invent the person.** The dark denim, the pale front
-  panel and the big turned-back cuffs carry over. The handlebar moustache, the
-  tall hat and the paddle are new.
-- **Dark cloth is drawn with light.** Black folds disappear on dark denim, so the
-  sleeves get pale stripes where they catch the light, plus feathered blacks
-  underneath.
-- **Seams say what the cloth is.** `stitch()` lays orange dashes in the colour
-  plates only, with no black line. That's enough to turn blue-grey into denim.
-- **Both hands on one tilted handle.** The paddle's angle is one number, and the
-  fists, cuffs and forearms are all placed from it. The fist is Heidi's, turned.
-- **A quiet pattern behind a busy figure.** The tiles are two tints with no
-  outlines, so they stay on the wall.
+The first version had contours of 8 to 11 units, big black shapes for shade and
+mitten hands. J. Law circled what was wrong and the matching spots on a
+reference card, and measuring those spots gave the rules for this one:
+
+- **Thin contours.** The reference's outlines are about 4 units on this scale.
+  Chef's are 3.5 to 5.5, and details inside a shape are 1.3 to 2.
+- **Shade is a bundle of strokes.** `drybrush()` lays a handful of thin strokes
+  side by side, and each one starts and stops somewhere else. That's a fold, a
+  tendon or the hollow of a cheek. No tint is used for shade anywhere on him.
+- **An eye isn't an outline.** It's a heavy upper lid, an iris half hidden under
+  it, a wedge of white to one side and a hair-thin lower lid. The brow sits close.
+- **Hair is lines with one band of light.** `comb()` grows black strokes in from
+  both ends, and what's left between their tips is the shine. The blue is solid
+  cyan, so there are no dots in it.
+- **Hands have a front and a side.** The back of the hand comes in from the wrist
+  and turns at the knuckles, then the fingers go round the handle and out of
+  sight. Four different finger lengths, a crease at each joint, tendons, and fine
+  strokes where a finger turns away.
+- **A plain background with lines at the frame.** One flat yellow, and hatching
+  that grows in from the edges.
+- **Pen lines need a drier press.** The normal ink spread filled every bundle in
+  to a black blot. `creep: 0.45` on the card turns it down for this one.
 
 ## Make another card
 
