@@ -14,6 +14,12 @@ export type Card = {
   crops: { face: Crop; tint: Crop; cyan: Crop; line: Crop; solid: Crop; overprint: Crop };
   /** How far the ink creeps, as a share of the slider. Pen lines need less, or a bundle fills in to a blot. */
   creep?: number;
+  /** How far light scatters around a dot, 0 to 1. High means the tint reads as a flat colour until you look close. */
+  soft?: number;
+  /** How much light gets through the black, as a share of the usual. */
+  black?: number;
+  /** Blotches and bare pits in the ink, as a share of the slider. */
+  grain?: number;
   draw: (k: Inker) => void;
 };
 export type Crop = [x: number, y: number, w: number];
@@ -25,6 +31,7 @@ export const YELLOW: Ink = [0, 0, 100];
 export const BLUE: Ink = [100, 25, 0];
 export const GREEN: Ink = [100, 0, 100];
 export const SKIN: Ink = [0, 25, 50];
+export const FLESH: Ink = [0, 35, 35]; // matched to the reference cards. The old chart jumps from 25 to 50, and neither is it
 export const LIP: Ink = [0, 60, 60];
 export const SHADE: Ink = [25, 0, 0]; // cool shadow on white cloth
 export const PAPER: Ink = [0, 0, 0];

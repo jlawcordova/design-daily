@@ -170,6 +170,8 @@ coverage, never a screen colour:
 | Orange (disco, stage, wood) | 0 | 50 | 100 |
 | Chef's and Vela's hair, with no dots | 100 | 0 | 0 |
 | Skin | 0 | 25 | 50 |
+| Skin, Vela | 0 | 35 | 35 |
+| Skin, Chef | 0 | 25 | 35 |
 | Lips | 0 | 60 | 60 |
 | Shadow on white cloth | 25 | 0 | 0 |
 
@@ -221,7 +223,9 @@ instead. Three details matter:
   grids would beat against each other. Magenta gets 45°, where the eye notices
   a grid least, because black has no dots here.
 - **Dots are softened** by mixing 42% of the plain tint back in. Light scatters
-  sideways inside paper, so a printed dot never looks as hard as the plate.
+  sideways inside paper, so a printed dot never looks as hard as the plate. Chef
+  and Vela mix in 85%, because [that's what the references look
+  like](#measuring-against-the-references).
 - **Dots that would be too small for the screen fade to the average**, so there
   is no moiré on a small card.
 
@@ -292,28 +296,24 @@ narrows with it.
 ![Vela and Vela the wolf: line art, ink recipes, printed](./vela.jpg)
 
 The man is drawn with a pen and the wolf with a brush, so the pair also shows
-the two ways of inking side by side. The man started out in the wolf's style,
-under the same moon, and was redrawn with the rules from
-[Drawing with a pen](#drawing-with-a-pen-chef).
+the two ways of inking side by side.
 
-- **Confidence is a pose.** Wide shoulders, crossed arms, head tipped back 4°,
-  one side of the grin higher than the other, eyes half shut.
-- **Black hair is black first.** Every spike is its own `comb()`, black at the
-  root and black at the tip, with one short band of blue between. In an early
-  try the band was wide, and he was wearing a feather headdress.
-- **Break the light up lock by lock.** One band of shine right round the head
-  reads as a hat. The front locks grow out of the hairline over a solid black
-  cap, so each one catches the light in its own place.
-- **Muscle is a bundle where a form turns.** Under the chest, down the side of
-  the arm, along the forearm. The rest of the skin stays empty. Even feathering
-  on bare skin reads as hair.
-- **Fur is short strokes over torn blue.** They all lean the way the arm runs
-  and thin out before the hand, so it looks grown and not worn like a sweatband.
-- **A half-shut eye is calm.** With the whole iris showing he looked startled.
-  The lid cuts it now, and the lower lid is a hair-thin line.
-- **Take the moon away and the ground has to work harder.** The background is one
-  flat violet with hatching at the frame. Black on violet is a low contrast, so
-  the hatching is a little heavier than Chef's.
+- **Confidence is a pose.** Wide shoulders, crossed arms, brows low, eyes half
+  shut, one side of the grin higher than the other.
+- **A neck starts under the chin.** Not at the edge of the cheek. Seen from three
+  quarters, the far side of it comes out a quarter of a face in, and that notch
+  is what separates a head from a post.
+- **Two arms need two elbows.** Each forearm has its own underside, the lower one
+  tucks under the upper one, and there's background beside the waist. Without
+  that gap, the lower arm reads as a belly.
+- **Leave the skin alone.** A line where a form ends, six small bundles of strokes
+  on the whole figure, and nothing else.
+- **Three marks make a nose.** Two wings and a shadow under the tip. No bridge.
+- **Black hair is black first.** Every spike is its own `comb()`, dark at the root
+  and the tip. The light starts at about the same height on all of them, so it
+  runs round the head.
+- **Fur has no edge.** Short strokes over torn blue, leaning the way the arm runs,
+  with tufts that break the top line. A smooth edge makes it a wristband.
 - **A variant keeps the pose.** The wolf has the same crossed arms, bone necklace
   and dark forearm, so the two read as one person. Then everything else flips:
   15 becomes 51, and the violet and the red trade places.
@@ -328,6 +328,36 @@ under the same moon, and was redrawn with the rules from
 - **Put blue under big blacks.** Black ink is slightly see-through too, so black
   over yellow prints brown. Printers call the fix *rich black*. His fringe has
   blue under every strand for the same reason.
+
+## Measuring against the references
+
+J. Law looked at the second Vela and said the neckline, the head and the body
+were a bit off. So all four reference cards were straightened, scaled to the same
+frame and measured next to ours. (Give or take 3 units: the references are small
+screenshots.)
+
+| | References | Vela before | Vela now |
+| --- | --- | --- | --- |
+| Neck width / face width | 0.55 to 0.70 | 0.92 | 0.71 |
+| Far side of the neck, in from the cheek | 24 to 43% | 5% | 28% |
+| Eye to chin / face width, mouth closed or nearly | 0.75 | 1.02 | 0.75 |
+| Shoulders / face width | 2.5 to 2.9 | 3.6 | 2.8 |
+| Outline, card units | 5.5 to 8.5, more on the close-up | 3 to 5.4 | 5.7 to 7 |
+| Skin, Lab | 68-77 / 5-14 / 16-20 | 75 / 8 / 28 | 72 / 14 / 17 |
+
+What came out of it, for any card:
+
+- **The eye notices the wrong thing first.** The skin colour jumped out, but what
+  made him look odd was the neck. It was as wide as the face, so head and neck
+  were one column.
+- **Look at it flipped, blurred and as a silhouette.** All three hide the details
+  you're proud of and show the proportions.
+- **Reference skin is nearly flat.** At their size, the dots almost disappear. Ours
+  were a coarse yellow and pink check. The dots are still there under the loupe,
+  but `soft: 0.85` melts them at reading distance.
+- **Three card settings do the printing side:** `soft` (how far light scatters
+  around a dot), `black` (how much shows through the key ink) and `grain`.
+  Super Bagyo, Heidi, Zumba and the wolf keep the older settings.
 
 ## Drawing bulk: Heidi
 
@@ -379,8 +409,8 @@ The first version had contours of 8 to 11 units, big black shapes for shade and
 mitten hands. J. Law circled what was wrong and the matching spots on a
 reference card, and studying those spots gave the rules for this one:
 
-- **Thin contours.** The reference's outlines are about 4 units on this scale.
-  Chef's are 3.5 to 5.5, and details inside a shape are 1.3 to 2.
+- **Thin contours.** Chef's outlines went down to 5 to 7 units, which is what the
+  references measure, and details inside a shape are 1.3 to 3.
 - **Shade is a bundle of strokes.** `drybrush()` lays a handful of thin strokes
   side by side, and each one starts and stops somewhere else. That's a fold, a
   tendon or the hollow of a cheek. No tint is used for shade anywhere on him.

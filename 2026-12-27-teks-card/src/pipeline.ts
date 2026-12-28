@@ -15,7 +15,7 @@ const PROOF = B.spread | B.screen | B.paper;
 
 export const NODES: Node[] = [
   { id: "key", head: "#3a3a3a", title: "Key: the line art", text: "Brush strokes with a pressure at every point, solid blacks, and feathering. Canvas 2D, drawn once.", shots: [{ crop: "face", stages: 0, inked: [0, 0, 0, 1] }] },
-  { id: "flats", head: "#8a6a1c", title: "Flats: ink recipes", text: "Flat shapes filled with C, M, Y percentages, not RGB. Skin is M25 Y50, red is M100 Y100.", shots: [{ crop: "face", stages: 0, inked: [1, 1, 1, 0] }] },
+  { id: "flats", head: "#8a6a1c", title: "Flats: ink recipes", text: "Flat shapes filled with C, M, Y percentages, not RGB. Red is M100 Y100, green is C100 Y100.", shots: [{ crop: "face", stages: 0, inked: [1, 1, 1, 0] }] },
   {
     id: "screen", head: "#246283", title: "Tint dots", text: "Each plate turns its percentage into dots on its own angle: Y 0°, M 45°, C 75°.",
     shots: [

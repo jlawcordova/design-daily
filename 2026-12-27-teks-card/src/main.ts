@@ -206,7 +206,9 @@ function press(t: { bind: () => void }, crop: Rect, unitsPerPx: number, stages: 
   pressProg.f1("uPitch", set.pitch);
   pressProg.f1("uRegister", set.register);
   pressProg.f1("uSpreadAmt", creep());
-  pressProg.f1("uGrain", set.grain);
+  pressProg.f1("uGrain", set.grain * (card.grain ?? 1));
+  pressProg.f1("uSoft", card.soft ?? 0.42);
+  pressProg.f1("uBlack", card.black ?? 1);
   pressProg.f1("uWear", set.wear);
   draw();
 }

@@ -134,6 +134,8 @@ uniform float uPitch;      // dot spacing, card units
 uniform float uRegister;   // misregistration amount
 uniform float uSpreadAmt;
 uniform float uGrain;
+uniform float uSoft;       // light scattered around the dots
+uniform float uBlack;      // light let through by the key ink
 uniform float uWear;
 
 const vec2 CARD = vec2(${CARD_W}., ${CARD_H}.);
@@ -178,7 +180,7 @@ float halftone(float a, vec2 p, float deg, float rough) {
   ink = mix(ink, 1., smoothstep(.86, .95, a));
   // Light scatters sideways inside the paper, so a printed dot never looks as
   // hard as the dot on the plate (printers call it optical dot gain).
-  ink = mix(ink, a, .42);
+  ink = mix(ink, a, uSoft);
   // too small to resolve on this screen: fall back to the average, not moire
   return mix(ink, a, smoothstep(.22, .45, uPx / uPitch));
 }
@@ -262,7 +264,7 @@ void main() {
   col *= mix(vec3(1.), INK_Y, lay.z);
   col *= mix(vec3(1.), INK_M, lay.y);
   col *= mix(vec3(1.), INK_C, lay.x);
-  col = mix(col, col * INK_K + .02, layK);
+  col = mix(col, col * INK_K * uBlack + .02, layK);
 
   // height for the lighting pass: tooth, a bead of ink, the crease
   float h = .5 + (st.r - .5) * .22 + (st.b) * .10 + K * .10 - crease * .5;
