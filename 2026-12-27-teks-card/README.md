@@ -160,7 +160,7 @@ coverage, never a screen colour:
 | Yellow (raincoat) | 0 | 0 | 100 |
 | Blue (hair, panel) | 100 | 25 | 0 |
 | Green (umbrella) | 100 | 0 | 100 |
-| Violet (night sky) | 100 | 100 | 0 |
+| Violet (Vela's background) | 100 | 100 | 0 |
 | Moon craters | 0 | 25 | 100 |
 | Skin in shadow | 0 | 50 | 75 |
 | Wolf fur | 50 | 25 | 25 |
@@ -168,7 +168,7 @@ coverage, never a screen colour:
 | Shine on spandex | 50 | 0 | 0 |
 | Snake | 50 | 0 | 100 |
 | Orange (disco, stage, wood) | 0 | 50 | 100 |
-| Chef's hair, with no dots | 100 | 0 | 0 |
+| Chef's and Vela's hair, with no dots | 100 | 0 | 0 |
 | Skin | 0 | 25 | 50 |
 | Lips | 0 | 60 | 60 |
 | Shadow on white cloth | 25 | 0 | 0 |
@@ -291,29 +291,43 @@ narrows with it.
 
 ![Vela and Vela the wolf: line art, ink recipes, printed](./vela.jpg)
 
-The print didn't change for these. Everything new is in `src/cards/vela.ts` and
-`src/cards/vela-wolf.ts`, and most of it is a decision about black:
+The man is drawn with a pen and the wolf with a brush, so the pair also shows
+the two ways of inking side by side. The man started out in the wolf's style,
+under the same moon, and was redrawn with the rules from
+[Drawing with a pen](#drawing-with-a-pen-chef).
 
-- **Silhouette first.** A big yellow moon sits behind him, so the spikes and
-  ears read as a shape before any detail does.
 - **Confidence is a pose.** Wide shoulders, crossed arms, head tipped back 4°,
   one side of the grin higher than the other, eyes half shut.
-- **Bare skin has no big blacks**, so three other things do that work: long
-  tapered lines that follow the muscles, a darker dot tint down the far side,
-  and one furry forearm.
-- **Skin is lines, fur is tufts.** The chest gets clean strokes and no
-  feathering at all, because short spikes on skin read as hair. The wolf is the
-  opposite: ragged edges, tufts that flick off the outline, loose marks inside.
-- **A variant keeps the pose.** The wolf shares the first card's body code, moon,
-  bone necklace and black forearm, so the two read as one person. Then
-  everything else flips: 15 becomes 51, and the sky and name panel trade
-  colours.
+- **Black hair is black first.** Every spike is its own `comb()`, black at the
+  root and black at the tip, with one short band of blue between. In an early
+  try the band was wide, and he was wearing a feather headdress.
+- **Break the light up lock by lock.** One band of shine right round the head
+  reads as a hat. The front locks grow out of the hairline over a solid black
+  cap, so each one catches the light in its own place.
+- **Muscle is a bundle where a form turns.** Under the chest, down the side of
+  the arm, along the forearm. The rest of the skin stays empty. Even feathering
+  on bare skin reads as hair.
+- **Fur is short strokes over torn blue.** They all lean the way the arm runs
+  and thin out before the hand, so it looks grown and not worn like a sweatband.
+- **A half-shut eye is calm.** With the whole iris showing he looked startled.
+  The lid cuts it now, and the lower lid is a hair-thin line.
+- **Take the moon away and the ground has to work harder.** The background is one
+  flat violet with hatching at the frame. Black on violet is a low contrast, so
+  the hatching is a little heavier than Chef's.
+- **A variant keeps the pose.** The wolf has the same crossed arms, bone necklace
+  and dark forearm, so the two read as one person. Then everything else flips:
+  15 becomes 51, and the violet and the red trade places.
+- **Silhouette first.** A big yellow moon sits behind the wolf, so the ears and
+  the snout read as a shape before any detail does.
+- **Skin is lines, fur is tufts.** The wolf has ragged edges, tufts that flick
+  off the outline and loose marks inside.
 - **Sweep the spikes.** Both edges of a spike bow the same way. When they bow
   apart, it turns into a leaf.
 - **Leave skin between blacks.** The first sideburns touched the shadow on his
   neck, and he had a beard.
 - **Put blue under big blacks.** Black ink is slightly see-through too, so black
-  over yellow prints brown. Printers call the fix *rich black*.
+  over yellow prints brown. Printers call the fix *rich black*. His fringe has
+  blue under every strand for the same reason.
 
 ## Drawing bulk: Heidi
 
@@ -382,7 +396,7 @@ reference card, and studying those spots gave the rules for this one:
 - **A plain background with lines at the frame.** One flat yellow, and hatching
   that grows in from the edges.
 - **Pen lines need a drier press.** The normal ink spread filled every bundle in
-  to a black blot. `creep: 0.45` on the card turns it down for this one.
+  to a black blot. `creep: 0.45` on the card turns it down for Chef and Vela.
 
 ## Make another card
 

@@ -279,13 +279,17 @@ export class Inker {
    * hair, `a` and `b`, and stop short of each other. What's left between their
    * tips is the shine, so its edge is made of hairs.
    */
-  comb(a: readonly Pt[], b: readonly Pt[], o: { n: number; dark: [number, number]; jag?: number; w?: number }) {
+  comb(a: readonly Pt[], b: readonly Pt[], o: { n: number; dark: [number, number]; jag?: number; w?: number; bow?: number }) {
     const A = curve(a), B = curve(b);
     const { n, dark: [t0, t1], jag = 0.12 } = o;
     for (let i = 0; i < n; i++) {
       const s = (i + jitter(0.3)) / (n - 1), p = along(A, s), q = along(B, s);
       const w = (o.w ?? 4) * (0.8 + rnd() * 0.5);
-      const at = (t: number, press: number): Pt => [lerp(p[0], q[0], t), lerp(p[1], q[1], t), press];
+      const dx = q[0] - p[0], dy = q[1] - p[1];
+      const at = (t: number, press: number): Pt => {
+        const side = (o.bow ?? 0) * Math.sin(Math.PI * Math.max(0, Math.min(1, t)));
+        return [p[0] + dx * t - dy * side, p[1] + dy * t + dx * side, press];
+      };
       const hi = t0 + jitter(jag), lo = t1 + jitter(jag);
       this.stroke([at(-0.02, w), at(hi * 0.6, w * 0.9), at(hi, 0)], { rough: 0.04 });
       this.stroke([at(1.02, w), at(1 - (1 - lo) * 0.6, w * 0.9), at(lo, 0)], { rough: 0.04 });
