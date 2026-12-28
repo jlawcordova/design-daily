@@ -1,0 +1,23 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "teks-card",
+      "dependencies": {
+        "@fontsource/archivo-black": "^5.2.0",
+        "@fontsource/bowlby-one": "^5.2.0",
+      },
+      "devDependencies": {
+        "typescript": "^5.9.0",
+      },
+    },
+  },
+  "packages": {
+    "@fontsource/archivo-black": ["@fontsource/archivo-black@5.3.1", "", {}, "sha512-SdfQ0o8JjtIANNWe9IO360wqAGlCBvNuEiQaUhL+N/34YqmEeh1jOdCkdS/Q5JGOVo7uyeRzj2Qc3j2jh6X5aA=="],
+
+    "@fontsource/bowlby-one": ["@fontsource/bowlby-one@5.3.1", "", {}, "sha512-stgMxqGNG38OGn4rE/aAgUt5KKkoJroPLg+ZVTx8De7m0y7mUQZJhlxi0YVi520LJ7AT3Wc63VdC6seB3YfVlQ=="],
+
+    "typescript": ["typescript@5.9.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw=="],
+  }
+}
